@@ -1,6 +1,6 @@
 # StudyNest
 
-Home learning for Freya and Viom. Logo: two owlets in a nest, a big blue one for Freya and a small orange one for Viom, with a star above (Freya picked it).
+Home learning for Freya and Viom. Logo: two baby birds in a nest, blue for Freya and orange for Viom, with a star above (Freya picked it).
 
 Home study tracker for Freya (Std 5) and Viom (Std 1), SSC board, English medium.
 
