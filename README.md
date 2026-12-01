@@ -5,7 +5,8 @@ Home learning for Freya and Viom. Logo: an open book in a nest, blue page for Fr
 Home study tracker for Freya (Std 5) and Viom (Std 1), SSC board, English medium.
 
 - Daily log: what was taught at home and in tuition, homework, worksheet photos (AI reads them)
-- Question papers built from logged topics, weak topics weighted; Viom's maths and handwriting sheets
+- Question papers: AI papers from logged topics plus your own requirements; write your own (typed, AI fills answers and marks); from a photo of any paper; blank editor; edit any paper; Viom's maths and handwriting sheets
+- Answer-sheet checking: photograph the answers, AI marks each one against the key (careless / didn't know / not attempted, part marks), result card with tap-to-correct, weak topics feed revision; printable result card and progress card
 - Viom's skill ladder (from his Sr KG report), kid mode with screen time earned per mission
 - Freya's grade trend and careless vs didn't-know marks
 - Progress tab with two sections. Freya: exam-ready score, report card journey, subjects vs goal, paper scores, careless vs didn't-know marks, study-day calendar, subject balance, how lessons landed, badges, insights. Viom: skills ring, skill map, missions per day, skills secured over time, practice calendar, stars, badges, insights. Plus This week (Sunday review)
