@@ -5,21 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Home Classroom</title>
 <style>
-:root{--bg:#F3F5F9;--ink:#18202B;--mut:#5B6573;--line:#E2E6EE;--soft:#F6F8FC;--fb:#2457C5;--fbg:#EAF0FD;--vo:#9A3D07;--vbg:#FFF1E8;--vor:#E8590C;--gr:#1C7A4A;--gbg:#E2F5E9;--rd:#A12C1B;--rbg:#FDE8E4;--am:#855A00;--abg:#FFF3D6}
+:root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#18202B;--ink2:#3E4A5C;--mut:#5B6573;--line:#E2E6EE;--line2:#EEF1F6;--bd:#D5DBE6;--soft:#F6F8FC;--seg:#E4E8F0;--chip:#F0F2F6;--fb:#2457C5;--fbg:#EAF0FD;--vo:#9A3D07;--vbg:#FFF1E8;--vor:#E8590C;--gr:#1C7A4A;--gbg:#E2F5E9;--rd:#A12C1B;--rbg:#FDE8E4;--am:#855A00;--abg:#FFF3D6;--ac:#18202B;--acInk:#FFFFFF;--kbg:#FFF6EC;--kink:#2A1A0E;--kmut:#6B5A4C;--kcard:#FFFFFF;--kline:#F1DFCB;--kbar:#FCE7D2;--kdone:#F0FAF3;--shadow:rgba(0,0,0,.08);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0F1318;--card:#181E26;--ink:#E8ECF2;--ink2:#C4CCD8;--mut:#9AA4B2;--line:#2A323D;--line2:#232A34;--bd:#364050;--soft:#1F2630;--seg:#232A34;--chip:#2A323D;--fb:#8EB0FF;--fbg:#1C2A47;--vo:#FFB07A;--vbg:#3A2414;--vor:#F07A35;--gr:#6FD39C;--gbg:#173225;--rd:#FF9A8B;--rbg:#3D1E1A;--am:#F2C45C;--abg:#3A2F14;--ac:#E8ECF2;--acInk:#12161C;--kbg:#1E1812;--kink:#F6EBDD;--kmut:#C9B6A2;--kcard:#2A2119;--kline:#3E3124;--kbar:#3E2C1C;--kdone:#163024;--shadow:rgba(0,0,0,.4);color-scheme:dark}
+:root[data-accent="ocean"]{--ac:#0B6E8F;--acInk:#fff}:root[data-accent="marigold"]{--ac:#B45309;--acInk:#fff}:root[data-accent="plum"]{--ac:#6B3FA0;--acInk:#fff}:root[data-accent="forest"]{--ac:#1C7A4A;--acInk:#fff}
+:root[data-theme="dark"][data-accent="ocean"]{--ac:#5BC0E3;--acInk:#08151C}:root[data-theme="dark"][data-accent="marigold"]{--ac:#F5A54A;--acInk:#1C1206}:root[data-theme="dark"][data-accent="plum"]{--ac:#BE9CEB;--acInk:#170D24}:root[data-theme="dark"][data-accent="forest"]{--ac:#62C98F;--acInk:#08180F}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+a{color:var(--fb)}
 #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header.top{padding:16px 18px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 header.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px}
 header.top .sub{font-size:12px;color:var(--mut);font-weight:600}
 main{flex:1;padding:8px 18px 96px;display:flex;flex-direction:column;gap:12px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:5}
 nav.tabs button{background:none;border:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut)}
 nav.tabs button.on{color:var(--ink)}
 nav.tabs svg{width:22px;height:22px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .card.tap{cursor:pointer}
 .lbl{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;text-transform:uppercase}
 .row{display:flex;align-items:center;gap:10px}
@@ -30,29 +34,30 @@ nav.tabs svg{width:22px;height:22px}
 .b{font-weight:800}
 .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.p-no{background:var(--rbg);color:var(--rd)}.p-sh{background:var(--abg);color:var(--am)}.p-ok{background:var(--gbg);color:var(--gr)}.p-n{background:#F0F2F6;color:#3E4A5C}.p-o{background:var(--vbg);color:var(--vo)}.p-b{background:var(--fbg);color:var(--fb)}
-.btn{min-height:44px;border-radius:12px;border:1px solid #D5DBE6;background:#fff;font-weight:800;font-size:14px;padding:0 14px}
-.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
-.btn.or{background:var(--vor);color:#fff;border-color:var(--vor)}
-.btn.blue{background:var(--fb);color:#fff;border-color:var(--fb)}
+.p-no{background:var(--rbg);color:var(--rd)}.p-sh{background:var(--abg);color:var(--am)}.p-ok{background:var(--gbg);color:var(--gr)}.p-n{background:var(--chip);color:var(--ink2)}.p-o{background:var(--vbg);color:var(--vo)}.p-b{background:var(--fbg);color:var(--fb)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;padding:0 14px}
+.btn.dark{background:var(--ac);color:var(--acInk);border-color:var(--ac)}
+.btn.or{background:#E8590C;color:#fff;border-color:#E8590C}
+.btn.blue{background:#2457C5;color:#fff;border-color:#2457C5}
+.btn.warn{color:var(--rd);border-color:var(--rd)}
 .btn.sm{min-height:36px;font-size:12px;padding:0 10px;border-radius:10px}
 .btn.full{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#E4E8F0;border-radius:12px;padding:4px;gap:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;min-height:40px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mut)}
-.seg button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 2px var(--shadow)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #D5DBE6;background:#fff;font-size:12px;font-weight:700}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-size:12px;font-weight:700}
+.chip.on{background:var(--ac);color:var(--acInk);border-color:var(--ac)}
 .opt3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.opt3 button{min-height:44px;border-radius:10px;border:1px solid #D5DBE6;background:#fff;font-size:12px;font-weight:800}
-.opt3 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt3 button{min-height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:12px;font-weight:800}
+.opt3 button.on{background:var(--ac);color:var(--acInk);border-color:var(--ac)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
-input.t,select.t,textarea.t{border:1px solid #D5DBE6;border-radius:10px;padding:10px;font-size:14px;background:#fff;width:100%}
+input.t,select.t,textarea.t{border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:16px;background:var(--card);color:var(--ink);width:100%}
 textarea.t{min-height:70px;resize:vertical}
-.check{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #EEF1F6;font-size:13px}
+.check{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13px}
 .check:last-child{border-bottom:0}
-.check input{width:20px;height:20px;flex-shrink:0}
+.check input{width:20px;height:20px;flex-shrink:0;accent-color:var(--ac)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .stat{background:var(--soft);border-radius:10px;padding:8px 4px;text-align:center}
 .stat .v{font-size:18px;font-weight:800}
@@ -61,29 +66,37 @@ textarea.t{min-height:70px;resize:vertical}
 .gtab .h{font-size:9px;color:var(--mut);line-height:1.2}
 .gtab .n{text-align:left}
 .g{height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center}
-.gA1{background:var(--gbg);color:var(--gr)}.gA2{background:#F0F2F6}.gB1{background:var(--vbg);color:var(--vo)}.gB2{background:var(--rbg);color:var(--rd)}.gX{color:#9AA3B0}
+.gA1{background:var(--gbg);color:var(--gr)}.gA2{background:var(--chip)}.gB1{background:var(--vbg);color:var(--vo)}.gB2{background:var(--rbg);color:var(--rd)}.gX{color:var(--mut)}
 .gT{outline:1.5px dashed var(--gr);outline-offset:-2px}
-.skill{padding:10px 0;border-top:1px solid #EEF1F6}
+.skill{padding:10px 0;border-top:1px solid var(--line2)}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .empty{font-size:13px;color:var(--mut);padding:6px 0}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.pri{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line2)}
+.pri:first-of-type{border-top:0}
+.pri .tag{flex-shrink:0;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--chip);color:var(--ink2);height:fit-content;margin-top:2px;min-width:62px;text-align:center}
+.pri .why{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.4}
+.blk{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line2)}
+.blk .tm{font-size:12px;font-weight:800}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd)}
+.swatch.on{box-shadow:0 0 0 3px var(--ink)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
-#overlay{position:fixed;inset:0;background:rgba(24,32,43,.96);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;padding:24px;text-align:center}
+#overlay{position:fixed;inset:0;background:rgba(15,19,24,.97);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;padding:24px;text-align:center}
 #overlay.on{display:flex}
+#overlay .btn{background:#fff;color:#18202B;border-color:#fff}
 #overlay .clock{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums}
-/* kid mode */
-.kid{background:#FFF6EC;min-height:100vh;padding:16px 18px 30px;display:flex;flex-direction:column;gap:16px;color:#2A1A0E}
+.kid{background:var(--kbg);min-height:100vh;padding:16px 18px 30px;display:flex;flex-direction:column;gap:16px;color:var(--kink)}
 .kid h1{margin:0;font-size:36px;font-weight:800}
-.kid .big{background:#fff;border-radius:22px;padding:16px;box-shadow:0 2px 0 #F1DFCB}
-.mission{display:flex;gap:12px;align-items:center;border-radius:22px;padding:14px;background:#fff;border:3px solid #F1DFCB}
-.mission.done{background:#F0FAF3;border-color:var(--gr)}
+.kid .big{background:var(--kcard);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--kline)}
+.mission{display:flex;gap:12px;align-items:center;border-radius:22px;padding:14px;background:var(--kcard);border:3px solid var(--kline)}
+.mission.done{background:var(--kdone);border-color:var(--gr)}
 .mission .t{font-size:20px;font-weight:800}
-.mission .s{font-size:15px;color:#6B5A4C}
-.bar{height:14px;border-radius:7px;background:#FCE7D2;overflow:hidden}
+.mission .s{font-size:15px;color:var(--kmut)}
+.kmut{color:var(--kmut)}
+.bar{height:14px;border-radius:7px;background:var(--kbar);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--vor);border-radius:7px}
-/* paper */
-.paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:15px;line-height:1.55}
+.paper{--gr:#1C7A4A;background:#fff;color:#18202B;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:15px;line-height:1.55}
 .pp-h{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px}
 .pp-h .t{font-size:18px;font-weight:800}
 .pp-name{font-size:13px;margin:6px 0 12px}
@@ -98,13 +111,7 @@ textarea.t{min-height:70px;resize:vertical}
 .hw-row span{display:inline-block;width:16%;text-align:center;font-family:"Comic Sans MS","Segoe Print",system-ui,sans-serif}
 .hw-row .tr{color:#c9ced6}
 #print{display:none}
-@media print{
-  #app,#toast,#overlay,nav.tabs{display:none!important}
-  #print{display:block}
-  body{background:#fff}
-  .paper{border:0;padding:0}
-  .no-print{display:none!important}
-}
+@media print{#app,#toast,#overlay,nav.tabs{display:none!important}#print{display:block}body{background:#fff}.paper{border:0;padding:0}.no-print{display:none!important}}
 </style>
 </head>
 <body>
@@ -172,23 +179,23 @@ const MISSION_AREAS = ['Numbers','Reading','Writing'];
 const ST = {notyet:['Not yet','p-no'], shaky:['Shaky','p-sh'], got:['Got it','p-ok']};
 const UND = {got:'Got it', practice:'Needs practice', no:"Didn't get it"};
 const HW = {done:'Done', partial:'Partial', not:'Not done'};
-const DEF_SETTINGS = {examDate:'', viomMins:10, freyaMins:15, geminiKey:'', geminiModel:'gemini-2.5-flash', lastBackup:''};
+const DEF_SETTINGS = {examDate:'', viomMins:10, freyaMins:15, geminiKey:'', geminiModel:'gemini-2.5-flash', lastBackup:'', lastAuto:'', theme:'system', accent:'ink', freyaWeekday:90, freyaWeekend:150, viomWeekday:30, viomWeekend:45, studyStart:'18:00'};
 
 /* ---------- state ---------- */
 const S = {
   settings: clone(DEF_SETTINGS), skills:{}, notes:{freya:[], viom:[]},
-  logs:{}, missions:{}, papers:{},
-  ui:{tab:'home', log:{kid:'freya', date:today(), subject:'', home:'', tuition:'', und:''}, pp:{kid:'freya', subject:'Hindi', kind:'ai', marks:25, extra:'', sel:{}, ws:'mixed', hw:''}, wk:0, paperId:null, showKey:false, blobs:[], busy:'', ai:{}, noteText:{freya:'', viom:''}},
+  logs:{}, missions:{}, papers:{}, plans:{},
+  ui:{tab:'home', sure:'', log:{kid:'freya', date:today(), subject:'', home:'', tuition:'', und:''}, pp:{kid:'freya', subject:'Hindi', kind:'ai', marks:25, extra:'', sel:{}, ws:'mixed', hw:''}, wk:0, paperId:null, showKey:false, blobs:[], busy:'', ai:{}, noteText:{freya:'', viom:''}},
   restoreArmed:false
 };
 const NATIVE = (typeof window.Android === 'object' && window.Android) ? window.Android : null;
 
 /* ---------- storage ---------- */
 const LS = 'home-classroom-v1';
-function snapshot() { return {app:'home-classroom', v:1, savedAt:new Date().toISOString(), settings:S.settings, skills:S.skills, notes:S.notes, logs:S.logs, missions:S.missions, papers:S.papers}; }
+function snapshot() { return {app:'home-classroom', v:1, savedAt:new Date().toISOString(), settings:S.settings, skills:S.skills, notes:S.notes, logs:S.logs, missions:S.missions, papers:S.papers, plans:S.plans}; }
 function saveCache() { try { localStorage.setItem(LS, JSON.stringify(snapshot())); } catch (e) { toast('Phone storage is full. Delete old papers, then save a backup.'); } }
 function loadCache() {
-  try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (c) { S.settings = {...DEF_SETTINGS, ...(c.settings || {})}; S.skills = c.skills || {}; S.notes = {freya:[], viom:[], ...(c.notes || {})}; S.logs = c.logs || {}; S.missions = c.missions || {}; S.papers = c.papers || {}; } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); if (c) { S.settings = {...DEF_SETTINGS, ...(c.settings || {})}; S.skills = c.skills || {}; S.notes = {freya:[], viom:[], ...(c.notes || {})}; S.logs = c.logs || {}; S.missions = c.missions || {}; S.papers = c.papers || {}; S.plans = c.plans || {}; } } catch (e) {}
 }
 function putKV(key) { saveCache(); }
 function putDoc(coll, id, data) { S[coll][id] = data; saveCache(); }
@@ -239,13 +246,133 @@ function typing() { const a = document.activeElement; return a && (a.tagName ===
 function requestRender() { if (typing()) { pendingRender = true; return; } render(); }
 document.addEventListener('focusout', () => { setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; render(); } }, 50); });
 
+/* ---------- thinking: what needs doing today ---------- */
+const daysSince = d => d ? Math.round((new Date(today() + 'T00:00:00') - new Date(d + 'T00:00:00')) / 86400000) : 9999;
+const REV_STEPS = [1, 3, 7, 14];
+const GRADE_RANK = {A1:0, A2:1, B1:2, B2:3, C1:4, C2:5};
+function phase() {
+  const d = examDays();
+  if (d == null) return {key:'none', name:'Finals date not set', advice:'Set the finals date in Settings so the plan can pace itself.'};
+  if (d < 0) return {key:'after', name:'Exams are over', advice:'Light review and reading only.'};
+  if (d <= 21) return {key:'exam', name:'Exam mode · ' + d + ' days left', advice:'Full timed papers, recheck every answer, no new topics.'};
+  if (d <= 60) return {key:'revise', name:'Revision phase · ' + d + ' days left', advice:'Revise weak topics and take a practice paper every week.'};
+  return {key:'learn', name:'Learning phase · ' + d + ' days left', advice:'Finish the syllabus and fix gaps while there is time.'};
+}
+function freyaGrade(sub) { const r = FREYA_GRADES.rows.find(x => x[0] === sub); return r ? r[1][3] : ''; }
+function insights(kid) {
+  const k = KIDS[kid], t = today();
+  const logs = Object.values(S.logs).filter(l => l.kid === kid).sort((a, b) => a.date < b.date ? 1 : -1);
+  const subj = {}; k.subjects.forEach(s => { subj[s] = {name:s, last:'', weak:[]}; });
+  logs.forEach(l => Object.entries(l.entries || {}).forEach(([s, e]) => {
+    const x = subj[s]; if (!x) return;
+    if (!x.last) x.last = l.date;
+    const topic = [e.home, e.tuition].filter(Boolean).join(' / ');
+    if (e.und && e.und !== 'got' && topic) x.weak.push({topic, date:l.date, und:e.und});
+  }));
+  const due = [];
+  Object.values(subj).forEach(x => x.weak.forEach(w => {
+    const ds = daysSince(w.date); if (ds < 1 || ds > 21) return;
+    const fixed = logs.some(l => l.date > w.date && l.entries && l.entries[x.name] && l.entries[x.name].und === 'got');
+    if (fixed) return;
+    const step = REV_STEPS.find(st => ds >= st && ds <= st + 1);
+    if (step || ds >= 16) due.push({subject:x.name, topic:w.topic, date:w.date, und:w.und, step:step || 'overdue', score:(w.und === 'no' ? 2 : 1) + (step === 1 ? 0.5 : 0) + (step ? 0 : 1)});
+  }));
+  due.sort((a, b) => b.score - a.score);
+  const yest = addDays(t, -1), yl = S.logs[logId(yest, kid)];
+  const pendingHw = yl && (yl.homework === 'partial' || yl.homework === 'not') ? yl.homework : '';
+  const papers = Object.values(S.papers).filter(p => p.kid === kid && p.result && p.kind !== 'hand').sort((a, b) => a.created < b.created ? 1 : -1);
+  const recent = papers.slice(0, 5);
+  const careless = recent.reduce((a, p) => a + (Number(p.result.careless) || 0), 0), dk = recent.reduce((a, p) => a + (Number(p.result.dontknow) || 0), 0);
+  const subjScore = {}; papers.forEach(p => { const tot = paperTotal(p); if (tot) (subjScore[p.subject] = subjScore[p.subject] || []).push(Number(p.result.score) / tot); });
+  const lastPaper = {}; Object.values(S.papers).filter(p => p.kid === kid && p.kind !== 'hand').forEach(p => { const d = pday(p); if (!lastPaper[p.subject] || lastPaper[p.subject] < d) lastPaper[p.subject] = d; });
+  const neglected = Object.values(subj).map(x => ({subject:x.name, days:daysSince(x.last)})).filter(x => x.days >= (kid === 'freya' ? 4 : 5)).sort((a, b) => b.days - a.days);
+  const m7 = Object.values(S.missions).filter(m => daysSince(m.date) >= 1 && daysSince(m.date) <= 7);
+  return {kid, subj, due, pendingHw, yest, careless, dk, recentPapers:recent.length, subjScore, lastPaper, neglected, m7, logged:logs.length};
+}
+function priorities(kid) {
+  const I = insights(kid), P = phase(), out = [];
+  const add = (text, why, mins, tag) => out.push({text, why, mins, tag});
+  if (I.pendingHw) add('Finish the homework left ' + (I.pendingHw === 'not' ? 'undone' : 'half done') + ' yesterday', 'Marked "' + HW[I.pendingHw] + '" on ' + fmtDay(I.yest), 15, 'Homework');
+  if (kid === 'freya') {
+    I.due.slice(0, 2).forEach(d => add('Revise ' + d.subject + ': ' + d.topic, (d.und === 'no' ? "Didn't get it" : 'Needs practice') + ' on ' + fmtDay(d.date) + (d.step === 'overdue' ? ' · overdue' : ' · day-' + d.step + ' revision'), 15, 'Revision'));
+    const ranked = KIDS.freya.subjects.map(sub => {
+      const g = freyaGrade(sub), gr = GRADE_RANK[g] != null ? GRADE_RANK[g] : 1, sc = I.subjScore[sub];
+      const avg = sc ? sc.slice(0, 3).reduce((x, y) => x + y, 0) / Math.min(3, sc.length) : null, days = daysSince(I.subj[sub].last);
+      return {sub, g, avg, days, w:gr * 2 + (avg != null ? (1 - avg) * 4 : 0) + Math.min(days, 10) / 5};
+    }).sort((x, y) => y.w - x.w);
+    const top = ranked[0];
+    if (top && !I.due.some(d => d.subject === top.sub)) add(top.sub + ' practice (20 min)', [top.g ? 'Grade ' + top.g + ' in Sem I' : '', top.avg != null ? 'recent papers ' + Math.round(top.avg * 100) + '%' : '', top.days >= 9999 ? 'not logged yet' : 'last studied ' + (top.days === 0 ? 'today' : top.days + ' days ago')].filter(Boolean).join(' · '), 20, 'Weakest');
+    I.neglected.filter(n => !top || n.subject !== top.sub).slice(0, 1).forEach(n => add('Touch ' + n.subject + ' today (10 min)', n.days >= 9999 ? 'Never logged yet' : 'Not studied for ' + n.days + ' days', 10, 'Balance'));
+    const gap = P.key === 'exam' ? 3 : P.key === 'revise' ? 7 : 12;
+    const stale = KIDS.freya.subjects.map(sub => ({sub, d:daysSince(I.lastPaper[sub])})).sort((x, y) => y.d - x.d)[0];
+    if (stale && stale.d >= gap) add('Practice paper: ' + stale.sub + (P.key === 'exam' ? ' (50 marks, timed)' : ' (25 marks)'), stale.d >= 9999 ? 'No paper in this subject yet' : 'Last paper ' + stale.d + ' days ago', P.key === 'exam' ? 90 : 45, 'Paper');
+    if (I.careless > I.dk && I.careless >= 2) add('Recheck rule: she checks every answer before showing you', I.careless + ' marks lost to carelessness in recent papers, ' + I.dk + ' to not knowing', 5, 'Habit');
+    add('Read 15 min and note 5 new words', 'Teacher asked for vocabulary through reading', 15, 'Habit');
+  } else {
+    viomMissions().forEach(sk => add(sk.how, 'Next skill to secure in ' + sk.area + ' · now ' + ST[skillState(sk.id).status][0], 10, sk.area));
+    SKILLS.filter(sk => skillState(sk.id).status === 'got' && daysSince(skillState(sk.id).last) >= 7).slice(0, 1).forEach(sk => add('Quick re-check: ' + sk.name, 'Secured, but not practised for ' + daysSince(skillState(sk.id).last) + ' days. Catch forgetting early.', 5, 'Re-check'));
+    SKILLS.forEach(sk => {
+      const lg = skillState(sk.id).log.filter(x => x.ev === 'right' || x.ev === 'struggle').slice(-2);
+      if (lg.length === 2 && lg.every(x => x.ev === 'struggle')) {
+        const area = SKILLS.filter(x => x.area === sk.area), i = area.findIndex(x => x.id === sk.id), back = i > 0 ? area[i - 1] : null;
+        add('Change the approach for "' + sk.name + '"', 'Struggled 2 sessions in a row.' + (back ? ' Go one step back to "' + back.name + '" for a day, then retry as a new game.' : ' Try a different hands-on game with shorter turns.'), 10, 'Stuck');
+      }
+    });
+    I.neglected.slice(0, 1).forEach(n => add('School subject: ' + n.subject + ' worksheet or reading (10 min)', n.days >= 9999 ? 'Never logged yet' : 'Not touched for ' + n.days + ' days', 10, 'Balance'));
+    if (I.m7.length) { const rate = I.m7.reduce((x, m) => x + Object.values((m.viom && m.viom.done) || {}).filter(Boolean).length, 0) / (I.m7.length * 3); if (rate < 0.5) add('Missions straight after play, before any screen', 'Only ' + Math.round(rate * 100) + '% of missions done in the last week', 0, 'Habit'); }
+  }
+  return {phase:P, items:out, I};
+}
+function recentLogs(kid, n) { return Object.values(S.logs).filter(l => l.kid === kid && daysSince(l.date) <= n).sort((a, b) => a.date < b.date ? 1 : -1).map(l => ({date:l.date, homework:HW[l.homework] || '', entries:Object.fromEntries(Object.entries(l.entries || {}).map(([sub, e]) => [sub, {home:e.home, tuition:e.tuition, understood:UND[e.und] || 'not rated'}]))})); }
+function recentPapers(kid, n) { return Object.values(S.papers).filter(p => p.kid === kid && p.result).sort((a, b) => a.created < b.created ? 1 : -1).slice(0, n).map(p => ({date:pday(p), subject:p.subject, score:p.result.score, total:paperTotal(p), careless:p.result.careless, dontknow:p.result.dontknow, topics:p.topics})); }
+function cleanPlan(v) {
+  const blk = x => ({time:String(x.time || '').slice(0, 20), mins:Math.max(0, Math.min(180, Number(x.mins) || 0)), subject:String(x.subject || '').slice(0, 40), task:String(x.task || '').slice(0, 320), check:String(x.check || '').slice(0, 220), why:String(x.why || '').slice(0, 220)});
+  const kid = x => ({focus:String((x && x.focus) || '').slice(0, 220), blocks:(Array.isArray(x && x.blocks) ? x.blocks : []).slice(0, 10).map(blk).filter(b => b.task)});
+  return {summary:String((v && v.summary) || '').slice(0, 260), freya:kid(v && v.freya), viom:kid(v && v.viom), parentTip:String((v && v.parentTip) || '').slice(0, 320)};
+}
+function minutesToday(kid) { const wk = [0, 6].includes(new Date().getDay()); return Number(S.settings[kid + (wk ? 'Weekend' : 'Weekday')]) || (kid === 'freya' ? 90 : 30); }
+async function aiPlan() {
+  const ctx = {
+    today:today(), weekday:new Date().toLocaleDateString('en-IN', {weekday:'long'}), phase:phase(), startTime:S.settings.studyStart || '18:00',
+    minutesAvailable:{freya:minutesToday('freya'), viom:minutesToday('viom')},
+    freya:{class:'Std 5, Maharashtra SSC, English medium, age 10', gradesStd3toStd5:FREYA_GRADES.rows, teacherRemarks:['Stay focused and recheck her work to avoid errors (Std 4, both semesters)', 'Read regularly to build vocabulary (Std 3 and Std 5)', 'Hindi is new this year: understands simple passages only'], appPriorities:priorities('freya').items, last14Days:recentLogs('freya', 14), papers:recentPapers('freya', 6), teacherNotes:(S.notes.freya || []).slice(0, 3)},
+    viom:{class:'Std 1, Maharashtra SSC, English medium, age 6', learnsBy:'hands-on: blocks, clay, cooking and science, outdoor games; short attention; forgets what he learnt', skills:SKILLS.map(sk => { const st = skillState(sk.id); return {skill:sk.name, area:sk.area, status:ST[st.status][0], streak:st.streak, forgot:st.forgot, lastPractised:st.last || 'never'}; }), appPriorities:priorities('viom').items, last14Days:recentLogs('viom', 14), papers:recentPapers('viom', 4), teacherNotes:(S.notes.viom || []).slice(0, 3)}
+  };
+  const prompt = 'You are an experienced primary-school teacher and learning coach in Mumbai. A father teaches his two children at home every evening. Plan TODAY\'s home study for both children.\n\nThink it through before you plan: which weak topics are due for spaced revision; which subjects are neglected; where marks are lost (careless or not known); which of Viom\'s basic skills are next, shaky or being forgotten; what the exam phase demands; how many minutes each child has. Freya works in 25-minute focus blocks with 5-minute breaks. Viom works in 10-minute hands-on bursts with a movement break between them. Put the hardest work first, mix subjects, and end on something easy and fun. Every block must fit inside the minutes available, starting at ' + ctx.startTime + '. Be concrete: name the exact topic, what to do, and how the parent checks it worked. Use only topics present in the data; when the data is thin, keep the plan general and say what to log.\n\nDATA:\n' + JSON.stringify(ctx) + '\n\nReturn JSON only, no other text:\n{"summary":"one line: today\'s main aim","freya":{"focus":"one line","blocks":[{"time":"6:00 pm","mins":25,"subject":"Hindi","task":"exactly what to do","check":"how the parent knows it worked","why":"which data point this answers"}]},"viom":{"focus":"one line","blocks":[{"time":"6:00 pm","mins":10,"subject":"Numbers","task":"...","check":"...","why":"..."}]},"parentTip":"one practical tip for the parent today"}';
+  return cleanPlan(await askJSON(prompt));
+}
+function priCard(kid, items, limit) {
+  const k = KIDS[kid];
+  return `<div class="card"><div class="between" style="margin-bottom:4px"><b style="color:${k.color}">${k.name}</b><span class="tiny muted">${items.reduce((a, x) => a + (x.mins || 0), 0)} min suggested</span></div>
+    ${items.length ? items.slice(0, limit || 99).map(x => `<div class="pri"><span class="tag">${esc(x.tag)}</span><div><div class="small b">${esc(x.text)}</div><div class="why">${esc(x.why)}${x.mins ? ' · ' + x.mins + ' min' : ''}</div></div></div>`).join('') : '<div class="empty">Log a few days and this fills in.</div>'}</div>`;
+}
+function vToday() {
+  const t = today(), P = phase(), pf = priorities('freya'), pv = priorities('viom');
+  const plan = S.plans[t];
+  const blocks = (kid) => {
+    const p = plan && plan.plan && plan.plan[kid]; if (!p || !p.blocks.length) return '';
+    const k = KIDS[kid];
+    return `<div class="card"><div class="b" style="color:${k.color}">${k.name}</div>${p.focus ? `<div class="small muted" style="margin:2px 0 4px">${esc(p.focus)}</div>` : ''}
+      ${p.blocks.map((b, i) => { const id = kid[0] + i, done = !!(plan.done && plan.done[id]); return `<div class="blk"><div><div class="tm">${esc(b.time)}</div><div class="tiny muted">${b.mins} min</div></div><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-act="plancheck" data-id="${id}" ${done ? 'checked' : ''} style="width:20px;height:20px;margin-top:2px;accent-color:var(--ac)"><span><span class="small b" style="${done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(b.subject ? b.subject + ': ' : '')}${esc(b.task)}</span>${b.check ? `<div class="why" style="font-size:11px;color:var(--mut);margin-top:2px">Check: ${esc(b.check)}</div>` : ''}${b.why ? `<div class="why" style="font-size:11px;color:var(--mut)">Why: ${esc(b.why)}</div>` : ''}</span></label></div>`; }).join('')}</div>`;
+  };
+  return `${topBar('Today', fmtLong(t))}
+  <main>
+    <div class="card" style="background:var(--abg);border:0"><div class="lbl" style="color:var(--am)">${esc(P.name)}</div><div class="small" style="margin-top:4px">${esc(P.advice)}</div></div>
+    <div class="lbl">What needs doing, and why</div>
+    ${priCard('freya', pf.items)}${priCard('viom', pv.items)}
+    <div class="lbl" style="margin-top:6px">Timetable by AI</div>
+    ${plan && plan.plan ? `${plan.plan.summary ? `<div class="card small b">${esc(plan.plan.summary)}</div>` : ''}${blocks('freya')}${blocks('viom')}${plan.plan.parentTip ? `<div class="card small" style="background:var(--fbg);border:0"><b>Tip:</b> ${esc(plan.plan.parentTip)}</div>` : ''}` : ''}
+    ${aiReady() ? `<button class="btn dark full" data-act="aiplan" ${S.ui.busy ? 'disabled' : ''}>${S.ui.busy === 'plan' ? 'Thinking through both children… (about 30 sec)' : plan ? 'Make the timetable again' : 'Make today\'s timetable with AI'}</button><div class="tiny muted">Uses ${minutesToday('freya')} min for Freya and ${minutesToday('viom')} min for Viom from ${esc(S.settings.studyStart || '18:00')}. Change this in Settings.</div>` : '<div class="card small">Add your Gemini key in Settings to get a time-blocked plan. The list above works without it.</div>'}
+  </main>`;
+}
+
 /* ---------- views ---------- */
 function topBar(title, sub, gear = true) {
   return `<header class="top"><div><div class="sub">${esc(sub)}</div><h1>${esc(title)}</h1></div>${gear ? `<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button>` : ''}</header>`;
 }
 function navBar() {
   const t = S.ui.tab; const on = k => (t === k || (k === 'home' && ['viom','freya','settings'].includes(t)) || (k === 'papers' && t === 'paper')) ? 'on' : '';
-  return `<nav class="tabs" aria-label="Main"><button class="${on('home')}" data-act="go" data-v="home">${svg('home')}Home</button><button class="${on('log')}" data-act="go" data-v="log">${svg('log')}Log</button><button class="${on('papers')}" data-act="go" data-v="papers">${svg('paper')}Papers</button><button class="${on('review')}" data-act="go" data-v="review">${svg('review')}Review</button></nav>`;
+  return `<nav class="tabs" aria-label="Main"><button class="${on('home')}" data-act="go" data-v="home">${svg('home')}Home</button><button class="${on('today')}" data-act="go" data-v="today">${svg('star')}Today</button><button class="${on('log')}" data-act="go" data-v="log">${svg('log')}Log</button><button class="${on('papers')}" data-act="go" data-v="papers">${svg('paper')}Papers</button><button class="${on('review')}" data-act="go" data-v="review">${svg('review')}Review</button></nav>`;
 }
 function cloudLine() {
   const lb = S.settings.lastBackup;
@@ -255,6 +382,13 @@ function cloudLine() {
 }
 function aiReady() { return !!String(S.settings.geminiKey || '').trim(); }
 
+function homeFocus() {
+  const pf = priorities('freya').items.filter(x => x.tag !== 'Habit').slice(0, 2), pv = priorities('viom').items.filter(x => ['Homework','Stuck','Re-check','Balance'].includes(x.tag)).slice(0, 1);
+  const items = [...pf.map(x => ({...x, kid:'freya'})), ...pv.map(x => ({...x, kid:'viom'}))];
+  if (!items.length) return '';
+  return `<div class="card tap" data-act="go" data-v="today" role="button" tabindex="0"><div class="between"><div class="lbl">Today's focus</div><span class="tiny b" style="color:var(--fb)">Full plan →</span></div>
+    ${items.map(x => `<div class="pri"><span class="tag" style="color:${KIDS[x.kid].color}">${KIDS[x.kid].name}</span><div><div class="small b">${esc(x.text)}</div><div class="why">${esc(x.why)}</div></div></div>`).join('')}</div>`;
+}
 function vHome() {
   const t = today(), m = mis(t), days = examDays();
   const vm = viomMissions();
@@ -262,7 +396,7 @@ function vHome() {
   const freyaLogged = !!S.logs[logId(t, 'freya')], viomLogged = !!S.logs[logId(t, 'viom')];
   const cnt = area => { const list = SKILLS.filter(s => s.area === area); return list.filter(s => skillState(s.id).status === 'got').length + '/' + list.length; };
   const latest = FREYA_GRADES.rows.map(r => [r[0], r[1][3]]);
-  const countdown = days == null ? `<button class="btn sm" data-act="go" data-v="settings">Set finals date</button>` : `<div style="background:var(--ink);color:#fff;border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:20px;font-weight:800;line-height:1">${days >= 0 ? days : 0}</div><div style="font-size:10px;font-weight:600">days to finals</div></div>`;
+  const countdown = days == null ? `<button class="btn sm" data-act="go" data-v="settings">Set finals date</button>` : `<div style="background:var(--ac);color:var(--acInk);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:20px;font-weight:800;line-height:1">${days >= 0 ? days : 0}</div><div style="font-size:10px;font-weight:600">days to finals</div></div>`;
   return `<header class="top"><div><div class="sub">${esc(fmtLong(t))}</div><h1>Home Classroom</h1></div><div class="row">${countdown}<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button></div></header>
   <main>
     <div class="card tap" data-act="go" data-v="freya" role="button" tabindex="0">
@@ -277,8 +411,9 @@ function vHome() {
       <div class="grid3" style="margin-top:12px">${['Reading','Numbers','Writing'].map(a => `<div class="stat"><div class="k">${a}</div><div class="b" style="font-size:14px">${cnt(a)}</div></div>`).join('')}</div>
       <div class="small muted" style="margin-top:8px">Skills secured · Missions today: <b style="color:var(--ink)">${vDone}/${vm.length}</b> · Screen time: <b style="color:var(--ink)">${viomMinutes(m)} min</b></div>
     </div>
+    ${homeFocus()}
     <div>
-      <div class="between" style="margin-bottom:8px"><h2 style="margin:0;font-size:15px;font-weight:800">Today's plan</h2><button class="btn sm or" data-act="go" data-v="kid">Viom's kid mode</button></div>
+      <div class="between" style="margin-bottom:8px"><h2 style="margin:0;font-size:15px;font-weight:800">Daily habits</h2><button class="btn sm or" data-act="go" data-v="kid">Viom's kid mode</button></div>
       <div class="card" style="padding:4px 14px">
         ${vm.map(s => `<label class="check"><input type="checkbox" data-act="vmission" data-id="${s.id}" ${m.viom.done[s.id] ? 'checked' : ''}><span><b style="color:var(--vo)">Viom</b> · ${esc(s.how)} <span class="muted">(10 min)</span></span></label>`).join('') || '<div class="empty">All basic skills secured. Add new goals with his teacher.</div>'}
         <div class="check"><span style="width:20px"></span><span class="small"><b style="color:var(--fb)">Freya</b> · Focus blocks (25 min, phone away): <b>${m.freya.blocks}/2</b></span><button class="btn sm blue" style="margin-left:auto" data-act="focus">Start</button></div>
@@ -314,7 +449,7 @@ function vLog() {
     </div>
     <div class="card">
       <div class="lbl" style="margin-bottom:6px">Logged for ${esc(fmtDay(L.date))}</div>
-      ${entries.length ? entries.map(([sub, e]) => `<div class="skill" style="border-top:${'1px solid #EEF1F6'}"><div class="between"><b>${esc(sub)}</b><span class="pill ${e.und === 'got' ? 'p-ok' : e.und === 'no' ? 'p-no' : e.und ? 'p-sh' : 'p-n'}">${esc(UND[e.und] || 'Not rated')}</span></div>
+      ${entries.length ? entries.map(([sub, e]) => `<div class="skill" style="border-top:1px solid var(--line2)"><div class="between"><b>${esc(sub)}</b><span class="pill ${e.und === 'got' ? 'p-ok' : e.und === 'no' ? 'p-no' : e.und ? 'p-sh' : 'p-n'}">${esc(UND[e.und] || 'Not rated')}</span></div>
         ${e.home ? `<div class="small">Home: ${esc(e.home)}</div>` : ''}${e.tuition ? `<div class="small">Tuition: ${esc(e.tuition)}</div>` : ''}
         <div class="row" style="margin-top:6px"><button class="btn sm" data-act="logedit" data-v="${esc(sub)}">Edit</button><button class="btn sm" data-act="logdel" data-v="${esc(sub)}">Remove</button></div></div>`).join('') : '<div class="empty">Nothing logged yet for this day.</div>'}
     </div>
@@ -359,7 +494,7 @@ function notesCard(kid, notes) {
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Teacher &amp; PTM notes</div>
     <textarea class="t" data-f="noteText.${kid}" placeholder="What did the teacher say?">${esc(S.ui.noteText[kid])}</textarea>
     <button class="btn" data-act="addnote" data-kid="${kid}">Save note</button>
-    ${notes.length ? notes.map(n => `<div class="small" style="border-top:1px solid #EEF1F6;padding-top:6px"><b>${esc(fmtDay(n.d))}</b> · ${esc(n.text)}</div>`).join('') : '<div class="empty">No notes yet.</div>'}</div>`;
+    ${notes.length ? notes.map(n => `<div class="small" style="border-top:1px solid var(--line2);padding-top:6px"><b>${esc(fmtDay(n.d))}</b> · ${esc(n.text)}</div>`).join('') : '<div class="empty">No notes yet.</div>'}</div>`;
 }
 
 function vFreya() {
@@ -397,9 +532,9 @@ function vKid() {
   const canSpeak = !!(NATIVE && NATIVE.speak) || ('speechSynthesis' in window);
   const short = {Numbers:'Numbers game', Reading:'Sound game', Writing:'Writing game'};
   return `<div class="kid">
-    <div class="between"><button class="btn sm" data-act="go" data-v="viom">Parent view</button><span class="small b" style="color:#6B5A4C">${esc(fmtDay(t))}</span></div>
-    <div><h1>Hi Viom!</h1><div style="font-size:18px;color:#6B5A4C;margin-top:4px">${vm.length} missions today. Ready?</div></div>
-    <div class="big row" style="gap:14px"><svg width="56" height="56" viewBox="0 0 24 24" fill="#FFB020" stroke="#C77700" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true">${ICON.star}</svg><div style="flex:1"><div style="font-size:28px;font-weight:800">${mins} min <span style="font-size:17px;color:#6B5A4C">screen time</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:${vm.length ? Math.round(n / vm.length * 100) : 0}%"></i></div><div style="font-size:15px;font-weight:600">Each mission earns ${Number(S.settings.viomMins) || 10} minutes. No missions, no YouTube!</div></div></div>
+    <div class="between"><button class="btn sm" data-act="go" data-v="viom">Parent view</button><span class="small b kmut">${esc(fmtDay(t))}</span></div>
+    <div><h1>Hi Viom!</h1><div class="kmut" style="font-size:18px;margin-top:4px">${vm.length} missions today. Ready?</div></div>
+    <div class="big row" style="gap:14px"><svg width="56" height="56" viewBox="0 0 24 24" fill="#FFB020" stroke="#C77700" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true">${ICON.star}</svg><div style="flex:1"><div style="font-size:28px;font-weight:800">${mins} min <span class="kmut" style="font-size:17px">screen time</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:${vm.length ? Math.round(n / vm.length * 100) : 0}%"></i></div><div style="font-size:15px;font-weight:600">Each mission earns ${Number(S.settings.viomMins) || 10} minutes. No missions, no YouTube!</div></div></div>
     ${vm.map(s => { const d = !!m.viom.done[s.id]; return `<div class="mission ${d ? 'done' : ''}"><div style="flex:1"><div class="t">${esc(short[s.area] || s.area)}</div><div class="s">${esc(s.how)}</div>
       <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${canSpeak ? `<button class="btn sm" data-act="say" data-id="${s.id}" aria-label="Hear it">${svg('speak', 18)} Hear it</button>` : ''}${d ? '' : `<button class="btn sm or" data-act="vtimer" data-id="${s.id}">Start 10 min</button>`}<button class="btn sm ${d ? '' : 'dark'}" data-act="vtoggle" data-id="${s.id}">${d ? 'Done! Undo' : 'I did it!'}</button></div></div></div>`; }).join('')}
   </div>`;
@@ -525,17 +660,43 @@ function vReview() {
   </main>`;
 }
 
+function storageInfo() {
+  let bytes = 0; try { bytes = new Blob([localStorage.getItem(LS) || '']).size; } catch (e) {}
+  const thumbs = Object.values(S.logs).reduce((a, l) => a + ((l.thumbs || []).length), 0);
+  return {kb:Math.round(bytes / 1024), logs:Object.keys(S.logs).length, papers:Object.keys(S.papers).length, thumbs};
+}
+function sureBtn(act, label, sureLabel, cls) { const on = S.ui.sure === act; return `<button class="btn ${cls || ''}" data-act="${act}">${on ? sureLabel : label}</button>`; }
 function vSettings() {
-  const st = S.settings;
-  return `${topBar('Settings', 'Home Classroom', false)}
+  const st = S.settings, si = storageInfo();
+  const accents = [['ink','#18202B'],['ocean','#0B6E8F'],['marigold','#B45309'],['plum','#6B3FA0'],['forest','#1C7A4A']];
+  const ver = NATIVE && NATIVE.version ? (() => { try { return String(NATIVE.version()); } catch (e) { return ''; } })() : '';
+  return `${topBar('Settings', 'Home Classroom' + (ver ? ' · v' + ver : ''), false)}
   <main>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <label class="f">Annual exams start on<input class="t" type="date" id="s-exam" value="${esc(st.examDate)}"></label>
-      <label class="f">Viom: screen time earned per mission (minutes)<input class="t" type="number" min="0" max="60" inputmode="numeric" id="s-vm" value="${esc(st.viomMins)}"></label>
-      <label class="f">Freya: screen time earned per 25-min focus block (minutes)<input class="t" type="number" min="0" max="60" inputmode="numeric" id="s-fm" value="${esc(st.freyaMins)}"></label>
+      <div class="lbl">Look</div>
+      <div class="seg">${[['system','Phone'],['light','Light'],['dark','Dark']].map(([k, l]) => `<button class="${(st.theme || 'system') === k ? 'on' : ''}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="row" style="gap:12px">${accents.map(([k, c]) => `<button class="swatch ${(st.accent || 'ink') === k ? 'on' : ''}" style="background:${c}" data-act="accent" data-v="${k}" aria-label="${k} colour"></button>`).join('')}</div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="lbl">AI (question papers, worksheet reading, weekly focus)</div>
+      <div class="lbl">Exams and rewards</div>
+      <label class="f">Annual exams start on<input class="t" type="date" id="s-exam" value="${esc(st.examDate)}"></label>
+      <div class="grid3" style="grid-template-columns:1fr 1fr">
+        <label class="f">Viom: minutes per mission<input class="t" type="number" min="0" max="60" inputmode="numeric" id="s-vm" value="${esc(st.viomMins)}"></label>
+        <label class="f">Freya: minutes per focus block<input class="t" type="number" min="0" max="60" inputmode="numeric" id="s-fm" value="${esc(st.freyaMins)}"></label>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="lbl">Study time (for the daily timetable)</div>
+      <label class="f">Study usually starts at<input class="t" type="time" id="s-start" value="${esc(st.studyStart || '18:00')}"></label>
+      <div class="grid3" style="grid-template-columns:1fr 1fr">
+        <label class="f">Freya weekdays (min)<input class="t" type="number" min="0" max="300" inputmode="numeric" id="s-fwd" value="${esc(st.freyaWeekday)}"></label>
+        <label class="f">Freya weekends (min)<input class="t" type="number" min="0" max="300" inputmode="numeric" id="s-fwe" value="${esc(st.freyaWeekend)}"></label>
+        <label class="f">Viom weekdays (min)<input class="t" type="number" min="0" max="300" inputmode="numeric" id="s-vwd" value="${esc(st.viomWeekday)}"></label>
+        <label class="f">Viom weekends (min)<input class="t" type="number" min="0" max="300" inputmode="numeric" id="s-vwe" value="${esc(st.viomWeekend)}"></label>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="lbl">AI (papers, worksheet reading, daily timetable, weekly focus)</div>
       <label class="f">Gemini API key<input class="t" type="password" autocomplete="off" id="s-key" value="${esc(st.geminiKey)}" placeholder="Paste your key"></label>
       <div class="tiny muted" style="line-height:1.5">Free from Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Sign in with your Gmail, tap Create API key, copy it here. The key stays on this phone.</div>
       <label class="f">Model<input class="t" id="s-model" value="${esc(st.geminiModel)}" placeholder="gemini-2.5-flash"></label>
@@ -544,9 +705,19 @@ function vSettings() {
     <button class="btn dark" data-act="savesettings">Save settings</button>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Backup</div>
-      <div class="small" style="line-height:1.5">All data lives on this phone. Save a backup file every week (it goes to Downloads). Restore it on a new phone, or on your wife's phone to copy everything across.</div>
+      <div class="small" style="line-height:1.5">${NATIVE && NATIVE.autoBackup ? 'Auto-backup runs once a day to Downloads › Home Classroom › home-classroom-autobackup.json' + (st.lastAuto ? ' (last: ' + esc(fmtDay(st.lastAuto)) + ').' : '.') : 'Save a backup file every week.'} Send a copy to Google Drive or WhatsApp so it survives a lost phone.</div>
       <button class="btn" data-act="backup">Save backup file${st.lastBackup ? ' (last: ' + esc(fmtDay(st.lastBackup)) + ')' : ''}</button>
+      ${NATIVE && NATIVE.shareFile ? '<button class="btn" data-act="sharebackup">Send backup to Drive / WhatsApp</button>' : ''}
       <label class="btn" style="display:flex;align-items:center;justify-content:center">${S.restoreArmed ? 'Pick the backup file again to replace everything' : 'Restore from backup file'}<input type="file" accept="application/json,.json,text/plain,*/*" data-act="restore" style="display:none"></label>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="lbl">Storage</div>
+      <div class="grid3"><div class="stat"><div class="v">${si.kb} KB</div><div class="k">app data</div></div><div class="stat"><div class="v">${si.logs}</div><div class="k">day logs</div></div><div class="stat"><div class="v">${si.papers}</div><div class="k">papers</div></div></div>
+      <div class="tiny muted" style="line-height:1.5">Worksheet photos taken in the app are in Gallery › Pictures › Home Classroom. Backups are in Downloads › Home Classroom. No storage permission is needed for either.</div>
+      ${NATIVE && NATIVE.clearCache ? '<button class="btn" data-act="clearcache">Clear cache (keeps your data)</button>' : ''}
+      ${sureBtn('deloldpapers', 'Delete papers older than 60 days', 'Tap again to delete old papers')}
+      ${si.thumbs ? sureBtn('delthumbs', 'Remove ' + si.thumbs + ' photo thumbnails', 'Tap again to remove thumbnails') : ''}
+      ${sureBtn('resetall', 'Erase everything on this phone', 'Tap again: a backup is saved first, then all data is erased', 'warn')}
     </div>
     <button class="btn" data-act="go" data-v="home">← Back</button>
   </main>`;
@@ -556,12 +727,12 @@ function vSettings() {
 function render() {
   const app = document.getElementById('app');
   const t = S.ui.tab;
-  const V = {home:vHome, log:vLog, viom:vViom, freya:vFreya, kid:vKid, papers:vPapers, paper:vPaper, review:vReview, settings:vSettings}[t] || vHome;
+  const V = {today:vToday, home:vHome, log:vLog, viom:vViom, freya:vFreya, kid:vKid, papers:vPapers, paper:vPaper, review:vReview, settings:vSettings}[t] || vHome;
   const y = window.scrollY;
   app.innerHTML = V() + (t === 'kid' ? '' : navBar());
   if (S.keepScroll) window.scrollTo(0, y); S.keepScroll = false;
 }
-function go(tab) { S.ui.tab = tab; render(); window.scrollTo(0, 0); }
+function go(tab) { S.ui.tab = tab; S.ui.sure = ''; S.restoreArmed = false; render(); window.scrollTo(0, 0); }
 
 /* ---------- actions ---------- */
 function setMission(fn) { const t = today(), m = mis(t); fn(m); putDoc('missions', t, m); S.keepScroll = true; render(); }
@@ -692,10 +863,25 @@ async function makeThumb(blob) {
   } catch (e) { return ''; }
 }
 
+const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const m = S.settings.theme || 'system', dark = m === 'dark' || (m === 'system' && !!(mq && mq.matches));
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.accent = S.settings.accent || 'ink';
+  if (NATIVE && NATIVE.setBars) { try { NATIVE.setBars(dark ? '#0F1318' : '#F3F5F9', dark); } catch (e) {} }
+}
+if (mq) { try { mq.addEventListener('change', applyTheme); } catch (e) {} }
+function hasData() { return Object.keys(S.logs).length + Object.keys(S.papers).length + Object.keys(S.missions).length + Object.keys(S.skills).length > 0; }
+function autoBackup(force) {
+  if (!NATIVE || !NATIVE.autoBackup || !hasData()) return false;
+  if (!force && S.settings.lastAuto === today()) return true;
+  try { const r = String(NATIVE.autoBackup(JSON.stringify(snapshot()))); if (r === 'ok') { S.settings.lastAuto = today(); saveCache(); return true; } } catch (e) {}
+  return false;
+}
 function readSettings() {
   const g = id => document.getElementById(id);
   if (!g('s-exam')) return;
-  S.settings = {...S.settings, examDate:g('s-exam').value || '', viomMins:Math.max(0, Math.min(60, Number(g('s-vm').value) || 0)), freyaMins:Math.max(0, Math.min(60, Number(g('s-fm').value) || 0)), geminiKey:g('s-key').value.trim(), geminiModel:g('s-model').value.trim() || 'gemini-2.5-flash'};
+  S.settings = {...S.settings, examDate:g('s-exam').value || '', viomMins:Math.max(0, Math.min(60, Number(g('s-vm').value) || 0)), freyaMins:Math.max(0, Math.min(60, Number(g('s-fm').value) || 0)), geminiKey:g('s-key').value.trim(), geminiModel:g('s-model').value.trim() || 'gemini-2.5-flash', studyStart:g('s-start').value || '18:00', freyaWeekday:Math.max(0, Number(g('s-fwd').value) || 0), freyaWeekend:Math.max(0, Number(g('s-fwe').value) || 0), viomWeekday:Math.max(0, Number(g('s-vwd').value) || 0), viomWeekend:Math.max(0, Number(g('s-vwe').value) || 0)};
 }
 const ACT = {
   go: el => go(el.dataset.v),
@@ -796,6 +982,40 @@ const ACT = {
   savesettings: () => {
     readSettings(); putKV('settings'); toast('Settings saved'); go('home');
   },
+  theme: el => { S.settings.theme = el.dataset.v; putKV('settings'); applyTheme(); S.keepScroll = true; render(); },
+  accent: el => { S.settings.accent = el.dataset.v; putKV('settings'); applyTheme(); S.keepScroll = true; render(); },
+  aiplan: async () => {
+    S.ui.busy = 'plan'; S.keepScroll = true; render();
+    try {
+      const plan = await aiPlan(); const t = today();
+      S.plans[t] = {date:t, plan, done:{}, at:Date.now()};
+      Object.keys(S.plans).forEach(d => { if (daysSince(d) > 30) delete S.plans[d]; });
+      saveCache(); toast('Timetable ready');
+    } catch (e) { aiError(e); }
+    S.ui.busy = ''; S.keepScroll = true; render();
+  },
+  sharebackup: () => {
+    const name = 'home-classroom-backup-' + today() + '.json';
+    try { const r = String(NATIVE.shareFile(name, 'application/json', JSON.stringify(snapshot()))); if (r !== 'ok') { toast('Could not share: ' + r); return; } S.settings.lastBackup = today(); saveCache(); } catch (e) { toast('Could not share the backup'); }
+  },
+  clearcache: () => { try { NATIVE.clearCache(); toast('Cache cleared. Your data is untouched.'); } catch (e) { toast('Could not clear cache'); } },
+  deloldpapers: () => {
+    if (S.ui.sure !== 'deloldpapers') { S.ui.sure = 'deloldpapers'; S.keepScroll = true; render(); return; }
+    S.ui.sure = ''; let n = 0; Object.values(S.papers).forEach(p => { if (daysSince(pday(p)) > 60) { delete S.papers[p.id]; n++; } }); saveCache(); toast(n + ' old papers deleted'); S.keepScroll = true; render();
+  },
+  delthumbs: () => {
+    if (S.ui.sure !== 'delthumbs') { S.ui.sure = 'delthumbs'; S.keepScroll = true; render(); return; }
+    S.ui.sure = ''; Object.values(S.logs).forEach(l => { l.thumbs = []; }); saveCache(); toast('Thumbnails removed'); S.keepScroll = true; render();
+  },
+  resetall: () => {
+    if (S.ui.sure !== 'resetall') { S.ui.sure = 'resetall'; S.keepScroll = true; render(); return; }
+    S.ui.sure = '';
+    const saved = NATIVE && NATIVE.saveFile ? String(NATIVE.saveFile('home-classroom-before-erase-' + today() + '.json', 'application/json', JSON.stringify(snapshot()))) : 'none';
+    if (NATIVE && saved !== 'ok') { toast('Backup failed, nothing was erased.'); return; }
+    const keep = {geminiKey:S.settings.geminiKey, geminiModel:S.settings.geminiModel, theme:S.settings.theme, accent:S.settings.accent};
+    S.settings = {...clone(DEF_SETTINGS), ...keep}; S.skills = {}; S.notes = {freya:[], viom:[]}; S.logs = {}; S.missions = {}; S.papers = {}; S.plans = {};
+    saveCache(); toast('Erased. A backup was saved to Downloads first.'); go('home');
+  },
   testai: async () => {
     readSettings(); putKV('settings');
     S.ui.busy = 'test'; S.keepScroll = true; render();
@@ -813,7 +1033,7 @@ const ACT = {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act;
-  if (['vmission','fdone','pptopic','logphoto','logdate','ppsub','restore'].includes(a)) return;
+  if (['vmission','fdone','pptopic','logphoto','logdate','ppsub','restore','plancheck'].includes(a)) return;
   if (el.tagName === 'INPUT') return;
   e.preventDefault(); if (ACT[a]) ACT[a](el, e);
 });
@@ -821,6 +1041,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', async e => {
   const el = e.target, a = el.dataset.act;
   if (a === 'vmission' || a === 'fdone' || a === 'pptopic') { ACT[a](el); return; }
+  if (a === 'plancheck') { const p = S.plans[today()]; if (p) { p.done = p.done || {}; p.done[el.dataset.id] = el.checked; saveCache(); S.keepScroll = true; render(); } return; }
   if (a === 'logdate') { const L = S.ui.log; L.date = el.value && el.value <= today() ? el.value : today(); L.subject = ''; L.home = ''; L.tuition = ''; L.und = ''; S.ui.blobs = []; S.keepScroll = true; render(); return; }
   if (a === 'ppsub') { S.ui.pp.subject = el.value; S.ui.pp.sel = {}; S.keepScroll = true; render(); return; }
   if (a === 'restore') {
@@ -830,7 +1051,7 @@ document.addEventListener('change', async e => {
       const v = JSON.parse(await f.text());
       if (!v || v.app !== 'home-classroom') throw new Error('not ours');
       S.settings = {...DEF_SETTINGS, ...(v.settings || {})}; S.skills = v.skills || {}; S.notes = {freya:[], viom:[], ...(v.notes || {})};
-      S.logs = v.logs || {}; S.missions = v.missions || {}; S.papers = v.papers || {};
+      S.logs = v.logs || {}; S.missions = v.missions || {}; S.papers = v.papers || {}; S.plans = v.plans || {};
       saveCache(); S.restoreArmed = false; toast('Backup restored'); go('home');
     } catch (err) { S.restoreArmed = false; toast('That file is not a Home Classroom backup.'); S.keepScroll = true; render(); }
     return;
@@ -861,7 +1082,11 @@ window.__back = () => {
   return false;
 };
 loadCache();
+applyTheme();
 render();
+setTimeout(() => autoBackup(false), 1500);
+let lastAutoMs = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden && Date.now() - lastAutoMs > 600000) { if (autoBackup(true)) lastAutoMs = Date.now(); } });
 </script>
 </body>
 </html>

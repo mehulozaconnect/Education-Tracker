@@ -7,6 +7,10 @@ Home study tracker for Freya (Std 5) and Viom (Std 1), SSC board, English medium
 - Viom's skill ladder (from his Sr KG report), kid mode with screen time earned per mission
 - Freya's grade trend and careless vs didn't-know marks
 - Sunday review
+- Today tab: what needs doing for each child and why (spaced revision of weak topics, weakest subject, neglected subjects, practice-paper gaps, careless-mark trend, Viom's stuck or fading skills), plus an AI time-blocked timetable
+- Themes: phone / light / dark, five accent colours
+- Daily auto-backup to Downloads/Home Classroom, share backup to Drive or WhatsApp, restore
+- Storage: data size, clear cache, delete old papers and thumbnails, erase (backs up first)
 
 ## Install on Android
 

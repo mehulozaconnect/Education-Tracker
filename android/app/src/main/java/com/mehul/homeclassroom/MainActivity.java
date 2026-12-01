@@ -3,6 +3,7 @@ package com.mehul.homeclassroom;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -210,6 +211,13 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
+    private static void deleteTree(File f) {
+        if (f == null) return;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
+    }
+
     private static byte[] readAll(InputStream in) throws java.io.IOException {
         if (in == null) return new byte[0];
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
@@ -273,6 +281,99 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "error: " + e.getMessage();
             }
+        }
+
+        /** Overwrites one rolling backup file in Downloads/Home Classroom. Returns "ok" or "error: ...". */
+        @JavascriptInterface
+        public String autoBackup(String text) {
+            byte[] data = text.getBytes(StandardCharsets.UTF_8);
+            SharedPreferences p = getSharedPreferences("hc", MODE_PRIVATE);
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    String saved = p.getString("autoUri", null);
+                    if (saved != null) {
+                        try (OutputStream o = getContentResolver().openOutputStream(Uri.parse(saved), "wt")) {
+                            if (o != null) { o.write(data); return "ok"; }
+                        } catch (Exception ignored) { }
+                    }
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, "home-classroom-autobackup.json");
+                    v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Home Classroom");
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) return "error: could not create file";
+                    try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(data); }
+                    p.edit().putString("autoUri", u.toString()).apply();
+                } else {
+                    File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    if (dir == null) return "error: no storage";
+                    try (FileOutputStream o = new FileOutputStream(new File(dir, "home-classroom-autobackup.json"))) { o.write(data); }
+                }
+                return "ok";
+            } catch (Exception e) {
+                return "error: " + e.getMessage();
+            }
+        }
+
+        /** Saves the file to Downloads and opens the share sheet (Drive, WhatsApp, Gmail...). */
+        @JavascriptInterface
+        public String shareFile(String name, String mime, String text) {
+            try {
+                byte[] data = text.getBytes(StandardCharsets.UTF_8);
+                String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                Uri u;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                    v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Home Classroom");
+                    u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) return "error: could not create file";
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
+                } else {
+                    return "error: sharing needs Android 10 or newer; use Save backup file";
+                }
+                final Uri share = u;
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType(mime);
+                    send.putExtra(Intent.EXTRA_STREAM, share);
+                    send.putExtra(Intent.EXTRA_SUBJECT, safe);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try { startActivity(Intent.createChooser(send, "Send backup")); } catch (Exception e) { toast("No app to share with"); }
+                });
+                return "ok";
+            } catch (Exception e) {
+                return "error: " + e.getMessage();
+            }
+        }
+
+        /** Clears the web cache only; saved data (localStorage) is kept. */
+        @JavascriptInterface
+        public void clearCache() {
+            runOnUiThread(() -> {
+                web.clearCache(true);
+                try { for (File f : getCacheDir().listFiles()) deleteTree(f); } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void setBars(String color, boolean dark) {
+            runOnUiThread(() -> {
+                try {
+                    int c = Color.parseColor(color);
+                    getWindow().setStatusBarColor(c);
+                    getWindow().setNavigationBarColor(c);
+                    web.setBackgroundColor(c);
+                    int flags = dark ? 0 : (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    getWindow().getDecorView().setSystemUiVisibility(flags);
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
         }
 
         /** POSTs JSON in the background and hands the answer back to the page as base64. Only https. */
