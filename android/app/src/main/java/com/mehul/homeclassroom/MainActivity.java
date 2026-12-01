@@ -38,7 +38,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/** Home Classroom: the web app bundled in assets/www, shown full screen, with phone features added through a small bridge. */
+/** StudyNest: the web app bundled in assets/www, shown full screen, with phone features added through a small bridge. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/www/index.html";
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.Images.Media.DISPLAY_NAME, "worksheet_" + System.currentTimeMillis() + ".jpg");
                 v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                if (Build.VERSION.SDK_INT >= 29) v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Home Classroom");
+                if (Build.VERSION.SDK_INT >= 29) v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/StudyNest");
                 cameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                 if (cameraUri != null) {
                     Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void print(String html, String name) {
-            final String job = (name == null || name.isEmpty()) ? "Home Classroom" : name;
+            final String job = (name == null || name.isEmpty()) ? "StudyNest" : name;
             runOnUiThread(() -> {
                 WebView pv = new WebView(MainActivity.this);
                 pv.getSettings().setJavaScriptEnabled(false);
@@ -268,7 +268,7 @@ public class MainActivity extends Activity {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
                     v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Home Classroom");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/StudyNest");
                     Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (u == null) return "error: could not create file";
                     try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
@@ -283,31 +283,31 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Overwrites one rolling backup file in Downloads/Home Classroom. Returns "ok" or "error: ...". */
+        /** Overwrites one rolling backup file in Downloads/StudyNest. Returns "ok" or "error: ...". */
         @JavascriptInterface
         public String autoBackup(String text) {
             byte[] data = text.getBytes(StandardCharsets.UTF_8);
             SharedPreferences p = getSharedPreferences("hc", MODE_PRIVATE);
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
-                    String saved = p.getString("autoUri", null);
+                    String saved = p.getString("autoUriStudyNest", null);
                     if (saved != null) {
                         try (OutputStream o = getContentResolver().openOutputStream(Uri.parse(saved), "wt")) {
                             if (o != null) { o.write(data); return "ok"; }
                         } catch (Exception ignored) { }
                     }
                     ContentValues v = new ContentValues();
-                    v.put(MediaStore.Downloads.DISPLAY_NAME, "home-classroom-autobackup.json");
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, "studynest-autobackup.json");
                     v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
-                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Home Classroom");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/StudyNest");
                     Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (u == null) return "error: could not create file";
                     try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(data); }
-                    p.edit().putString("autoUri", u.toString()).apply();
+                    p.edit().putString("autoUriStudyNest", u.toString()).apply();
                 } else {
                     File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                     if (dir == null) return "error: no storage";
-                    try (FileOutputStream o = new FileOutputStream(new File(dir, "home-classroom-autobackup.json"))) { o.write(data); }
+                    try (FileOutputStream o = new FileOutputStream(new File(dir, "studynest-autobackup.json"))) { o.write(data); }
                 }
                 return "ok";
             } catch (Exception e) {
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
                     v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Home Classroom");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/StudyNest");
                     u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (u == null) return "error: could not create file";
                     try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }

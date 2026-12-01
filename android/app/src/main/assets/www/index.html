@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Home Classroom</title>
+<title>StudyNest</title>
 <style>
 :root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#18202B;--ink2:#3E4A5C;--mut:#5B6573;--line:#E2E6EE;--line2:#EEF1F6;--bd:#D5DBE6;--soft:#F6F8FC;--seg:#E4E8F0;--chip:#F0F2F6;--fb:#2457C5;--fbg:#EAF0FD;--vo:#9A3D07;--vbg:#FFF1E8;--vor:#E8590C;--gr:#1C7A4A;--gbg:#E2F5E9;--rd:#A12C1B;--rbg:#FDE8E4;--am:#855A00;--abg:#FFF3D6;--ac:#18202B;--acInk:#FFFFFF;--kbg:#FFF6EC;--kink:#2A1A0E;--kmut:#6B5A4C;--kcard:#FFFFFF;--kline:#F1DFCB;--kbar:#FCE7D2;--kdone:#F0FAF3;--shadow:rgba(0,0,0,.08);color-scheme:light}
 :root[data-theme="dark"]{--bg:#0F1318;--card:#181E26;--ink:#E8ECF2;--ink2:#C4CCD8;--mut:#9AA4B2;--line:#2A323D;--line2:#232A34;--bd:#364050;--soft:#1F2630;--seg:#232A34;--chip:#2A323D;--fb:#8EB0FF;--fbg:#1C2A47;--vo:#FFB07A;--vbg:#3A2414;--vor:#F07A35;--gr:#6FD39C;--gbg:#173225;--rd:#FF9A8B;--rbg:#3D1E1A;--am:#F2C45C;--abg:#3A2F14;--ac:#E8ECF2;--acInk:#12161C;--kbg:#1E1812;--kink:#F6EBDD;--kmut:#C9B6A2;--kcard:#2A2119;--kline:#3E3124;--kbar:#3E2C1C;--kdone:#163024;--shadow:rgba(0,0,0,.4);color-scheme:dark}
@@ -142,6 +142,7 @@ const ICON = {
   speak:'<path d="M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13"/>',
   star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'
 };
+const LOGO = `<svg viewBox="0 0 108 108" width="40" height="40" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="snbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24324A"/><stop offset="1" stop-color="#151C27"/></linearGradient></defs><rect width="108" height="108" rx="24" fill="url(#snbg)"/><g transform="translate(54 55) scale(1.12) translate(-54 -53)"> <path d="M23 59 Q54 49 85 59 Q54 63 23 59 Z" fill="#8E5520"/> <ellipse cx="45" cy="47" rx="12.5" ry="16.5" fill="#3B74E6"/> <ellipse cx="41" cy="40" rx="3.6" ry="5.5" fill="#FFFFFF" fill-opacity=".35"/> <ellipse cx="64.5" cy="51" rx="11" ry="14" fill="#F26A1B"/> <ellipse cx="61" cy="45" rx="3.1" ry="4.6" fill="#FFFFFF" fill-opacity=".35"/> <path d="M21 58 Q54 66 87 58 Q86 82 54 84 Q22 82 21 58 Z" fill="#C98A3E"/> <path d="M21 58 Q54 66 87 58" stroke="#E8B46A" stroke-width="3.2" stroke-linecap="round" fill="none"/> <path d="M27 67 Q54 74 81 67" stroke="#9A5E24" stroke-width="2" stroke-linecap="round" fill="none"/> <path d="M32 75 Q54 81 76 75" stroke="#9A5E24" stroke-width="2" stroke-linecap="round" fill="none"/> <path d="M30 61 L40 72 M46 64 L56 78 M62 64 L70 76 M74 62 L80 70" stroke="#E8B46A" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/> <path d="M80 22 L82 28 L88 30 L82 32 L80 38 L78 32 L72 30 L78 28 Z" fill="#FFB020"/> </g></svg>`;
 const svg = (k, s = 22, extra = '') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${ICON[k]}</svg>`;
 
 /* ---------- fixed reference data ---------- */
@@ -397,7 +398,7 @@ function vHome() {
   const cnt = area => { const list = SKILLS.filter(s => s.area === area); return list.filter(s => skillState(s.id).status === 'got').length + '/' + list.length; };
   const latest = FREYA_GRADES.rows.map(r => [r[0], r[1][3]]);
   const countdown = days == null ? `<button class="btn sm" data-act="go" data-v="settings">Set finals date</button>` : `<div style="background:var(--ac);color:var(--acInk);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:20px;font-weight:800;line-height:1">${days >= 0 ? days : 0}</div><div style="font-size:10px;font-weight:600">days to finals</div></div>`;
-  return `<header class="top"><div><div class="sub">${esc(fmtLong(t))}</div><h1>Home Classroom</h1></div><div class="row">${countdown}<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button></div></header>
+  return `<header class="top"><div><div class="sub">${esc(fmtLong(t))}</div><div class="row" style="gap:10px;margin-top:4px">${LOGO}<div><h1 style="line-height:1">StudyNest</h1><div class="tiny muted" style="margin-top:3px">Home learning · Freya &amp; Viom</div></div></div></div><div class="row">${countdown}<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button></div></header>
   <main>
     <div class="card tap" data-act="go" data-v="freya" role="button" tabindex="0">
       <div class="between"><div class="row"><div class="av" style="background:var(--fbg);color:var(--fb)">F</div><div><div class="b">Freya</div><div class="small muted">Std 5 · goal: back to A1</div></div></div>
@@ -670,7 +671,7 @@ function vSettings() {
   const st = S.settings, si = storageInfo();
   const accents = [['ink','#18202B'],['ocean','#0B6E8F'],['marigold','#B45309'],['plum','#6B3FA0'],['forest','#1C7A4A']];
   const ver = NATIVE && NATIVE.version ? (() => { try { return String(NATIVE.version()); } catch (e) { return ''; } })() : '';
-  return `${topBar('Settings', 'Home Classroom' + (ver ? ' · v' + ver : ''), false)}
+  return `${topBar('Settings', 'StudyNest' + (ver ? ' · v' + ver : ''), false)}
   <main>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="lbl">Look</div>
@@ -705,7 +706,7 @@ function vSettings() {
     <button class="btn dark" data-act="savesettings">Save settings</button>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Backup</div>
-      <div class="small" style="line-height:1.5">${NATIVE && NATIVE.autoBackup ? 'Auto-backup runs once a day to Downloads › Home Classroom › home-classroom-autobackup.json' + (st.lastAuto ? ' (last: ' + esc(fmtDay(st.lastAuto)) + ').' : '.') : 'Save a backup file every week.'} Send a copy to Google Drive or WhatsApp so it survives a lost phone.</div>
+      <div class="small" style="line-height:1.5">${NATIVE && NATIVE.autoBackup ? 'Auto-backup runs once a day to Downloads › StudyNest › studynest-autobackup.json' + (st.lastAuto ? ' (last: ' + esc(fmtDay(st.lastAuto)) + ').' : '.') : 'Save a backup file every week.'} Send a copy to Google Drive or WhatsApp so it survives a lost phone.</div>
       <button class="btn" data-act="backup">Save backup file${st.lastBackup ? ' (last: ' + esc(fmtDay(st.lastBackup)) + ')' : ''}</button>
       ${NATIVE && NATIVE.shareFile ? '<button class="btn" data-act="sharebackup">Send backup to Drive / WhatsApp</button>' : ''}
       <label class="btn" style="display:flex;align-items:center;justify-content:center">${S.restoreArmed ? 'Pick the backup file again to replace everything' : 'Restore from backup file'}<input type="file" accept="application/json,.json,text/plain,*/*" data-act="restore" style="display:none"></label>
@@ -713,7 +714,7 @@ function vSettings() {
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Storage</div>
       <div class="grid3"><div class="stat"><div class="v">${si.kb} KB</div><div class="k">app data</div></div><div class="stat"><div class="v">${si.logs}</div><div class="k">day logs</div></div><div class="stat"><div class="v">${si.papers}</div><div class="k">papers</div></div></div>
-      <div class="tiny muted" style="line-height:1.5">Worksheet photos taken in the app are in Gallery › Pictures › Home Classroom. Backups are in Downloads › Home Classroom. No storage permission is needed for either.</div>
+      <div class="tiny muted" style="line-height:1.5">Worksheet photos taken in the app are in Gallery › Pictures › StudyNest. Backups are in Downloads › StudyNest. No storage permission is needed for either.</div>
       ${NATIVE && NATIVE.clearCache ? '<button class="btn" data-act="clearcache">Clear cache (keeps your data)</button>' : ''}
       ${sureBtn('deloldpapers', 'Delete papers older than 60 days', 'Tap again to delete old papers')}
       ${si.thumbs ? sureBtn('delthumbs', 'Remove ' + si.thumbs + ' photo thumbnails', 'Tap again to remove thumbnails') : ''}
@@ -922,7 +923,7 @@ const ACT = {
     const t = today();
     const rows = AREAS.map(a => `<h3 style="margin:14px 0 6px">${a}</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${SKILLS.filter(s => s.area === a).map(s => { const st = skillState(s.id); return `<tr><td style="border-bottom:1px solid #ddd;padding:5px 0">${esc(s.name)}</td><td style="border-bottom:1px solid #ddd">${ST[st.status][0]}</td><td style="border-bottom:1px solid #ddd">practised ${st.practiced}×</td></tr>`; }).join('')}</table>`).join('');
     const days = Object.values(S.missions).filter(m => m.viom && Object.values(m.viom.done || {}).some(Boolean)).length;
-    printHTML(`<div class="paper"><div class="pp-h"><div><div class="t">Viom Oza · Std 1-C · Home practice record</div><div class="small">Prepared ${esc(fmtLong(t))}</div></div></div><p class="small">Days with home practice: <b>${days}</b>. Each skill moves to "Got it" after 3 correct sessions in a row.</p>${rows}</div>`, 'Viom practice record ' + t);
+    printHTML(`<div class="paper"><div class="pp-h"><div><div class="t">Viom Oza · Std 1-C · Home practice record (StudyNest)</div><div class="small">Prepared ${esc(fmtLong(t))}</div></div></div><p class="small">Days with home practice: <b>${days}</b>. Each skill moves to "Got it" after 3 correct sessions in a row.</p>${rows}</div>`, 'Viom practice record ' + t);
   },
   ppkid: el => { S.ui.pp.kid = el.dataset.kid; S.ui.pp.sel = {}; S.ui.pp.kind = 'ai'; S.keepScroll = true; render(); },
   ppkind: el => { S.ui.pp.kind = el.dataset.v; if (el.dataset.v === 'hand' && !S.ui.pp.hw) S.ui.pp.hw = 'a b c d e'; S.keepScroll = true; render(); },
@@ -995,7 +996,7 @@ const ACT = {
     S.ui.busy = ''; S.keepScroll = true; render();
   },
   sharebackup: () => {
-    const name = 'home-classroom-backup-' + today() + '.json';
+    const name = 'studynest-backup-' + today() + '.json';
     try { const r = String(NATIVE.shareFile(name, 'application/json', JSON.stringify(snapshot()))); if (r !== 'ok') { toast('Could not share: ' + r); return; } S.settings.lastBackup = today(); saveCache(); } catch (e) { toast('Could not share the backup'); }
   },
   clearcache: () => { try { NATIVE.clearCache(); toast('Cache cleared. Your data is untouched.'); } catch (e) { toast('Could not clear cache'); } },
@@ -1010,7 +1011,7 @@ const ACT = {
   resetall: () => {
     if (S.ui.sure !== 'resetall') { S.ui.sure = 'resetall'; S.keepScroll = true; render(); return; }
     S.ui.sure = '';
-    const saved = NATIVE && NATIVE.saveFile ? String(NATIVE.saveFile('home-classroom-before-erase-' + today() + '.json', 'application/json', JSON.stringify(snapshot()))) : 'none';
+    const saved = NATIVE && NATIVE.saveFile ? String(NATIVE.saveFile('studynest-before-erase-' + today() + '.json', 'application/json', JSON.stringify(snapshot()))) : 'none';
     if (NATIVE && saved !== 'ok') { toast('Backup failed, nothing was erased.'); return; }
     const keep = {geminiKey:S.settings.geminiKey, geminiModel:S.settings.geminiModel, theme:S.settings.theme, accent:S.settings.accent};
     S.settings = {...clone(DEF_SETTINGS), ...keep}; S.skills = {}; S.notes = {freya:[], viom:[]}; S.logs = {}; S.missions = {}; S.papers = {}; S.plans = {};
@@ -1023,7 +1024,7 @@ const ACT = {
     S.ui.busy = ''; S.keepScroll = true; render();
   },
   backup: () => {
-    const name = 'home-classroom-backup-' + today() + '.json';
+    const name = 'studynest-backup-' + today() + '.json';
     const res = saveFile(name, 'application/json', JSON.stringify(snapshot()));
     if (res === 'error' || res.startsWith('error')) { toast('Could not save the backup file.'); return; }
     S.settings.lastBackup = today(); putKV('settings'); toast('Backup saved to Downloads: ' + name); S.keepScroll = true; render();
@@ -1053,7 +1054,7 @@ document.addEventListener('change', async e => {
       S.settings = {...DEF_SETTINGS, ...(v.settings || {})}; S.skills = v.skills || {}; S.notes = {freya:[], viom:[], ...(v.notes || {})};
       S.logs = v.logs || {}; S.missions = v.missions || {}; S.papers = v.papers || {}; S.plans = v.plans || {};
       saveCache(); S.restoreArmed = false; toast('Backup restored'); go('home');
-    } catch (err) { S.restoreArmed = false; toast('That file is not a Home Classroom backup.'); S.keepScroll = true; render(); }
+    } catch (err) { S.restoreArmed = false; toast('That file is not a StudyNest backup.'); S.keepScroll = true; render(); }
     return;
   }
   if (a === 'logphoto') {

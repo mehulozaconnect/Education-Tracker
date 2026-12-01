@@ -1,4 +1,6 @@
-# Home Classroom
+# StudyNest
+
+Home learning for Freya and Viom. Logo: a nest with two eggs, blue for Freya and orange for Viom.
 
 Home study tracker for Freya (Std 5) and Viom (Std 1), SSC board, English medium.
 
@@ -14,7 +16,7 @@ Home study tracker for Freya (Std 5) and Viom (Std 1), SSC board, English medium
 
 ## Install on Android
 
-Open the latest release on your phone (Releases, "Home Classroom for Android"), download `home-classroom.apk`, open it and allow installing from this source. Later builds install over it and keep your data.
+Open the latest release on your phone (Releases, "StudyNest for Android"), download `studynest.apk`, open it and allow installing from this source. Later builds install over it and keep your data.
 
 ## AI
 

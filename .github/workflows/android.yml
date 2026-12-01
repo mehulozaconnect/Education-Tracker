@@ -1,4 +1,4 @@
-name: Home Classroom Android app
+name: StudyNest Android app
 
 on:
   push:
@@ -24,18 +24,18 @@ jobs:
       - name: Build signed app
         run: gradle -p android assembleRelease --no-daemon --stacktrace
       - name: Rename
-        run: cp android/app/build/outputs/apk/release/app-release.apk home-classroom.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk studynest.apk
       - name: Keep the APK as a build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: home-classroom-apk
-          path: home-classroom.apk
+          name: studynest-apk
+          path: studynest.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: home-classroom-${{ github.run_number }}
+          tag_name: studynest-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Home Classroom for Android (build ${{ github.run_number }})
-          body: Download home-classroom.apk on your phone and open it to install or update.
-          files: home-classroom.apk
+          name: StudyNest for Android (build ${{ github.run_number }})
+          body: Download studynest.apk on your phone and open it to install or update.
+          files: studynest.apk
           make_latest: true
