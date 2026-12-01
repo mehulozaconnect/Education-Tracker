@@ -128,6 +128,16 @@ textarea.t{min-height:70px;resize:vertical}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);font-weight:700}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .cheer{font-size:15px;font-weight:800;line-height:1.3}
+.step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.step:first-of-type{border-top:0}
+.step .num{width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--ink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step.done .num{background:var(--gr)}
+.step.done .b{color:var(--mut)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qtile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink)}
+.qtile svg{color:var(--ac)}
+.qtile b{font-size:14px;line-height:1.25}
+.qtile span{font-size:11px;color:var(--mut);line-height:1.35}
 #print{display:none}
 @media print{#app,#toast,#overlay,nav.tabs{display:none!important}#print{display:block}body{background:#fff}.paper{border:0;padding:0}.no-print{display:none!important}}
 </style>
@@ -198,13 +208,13 @@ const MISSION_AREAS = ['Numbers','Reading','Writing'];
 const ST = {notyet:['Not yet','p-no'], shaky:['Shaky','p-sh'], got:['Got it','p-ok']};
 const UND = {got:'Got it', practice:'Needs practice', no:"Didn't get it"};
 const HW = {done:'Done', partial:'Partial', not:'Not done'};
-const DEF_SETTINGS = {examDate:'', viomMins:10, freyaMins:15, geminiKey:'', geminiModel:'gemini-2.5-flash', lastBackup:'', lastAuto:'', theme:'system', accent:'ink', freyaWeekday:90, freyaWeekend:150, viomWeekday:30, viomWeekend:45, studyStart:'18:00'};
+const DEF_SETTINGS = {setupDone:false, examDate:'', viomMins:10, freyaMins:15, geminiKey:'', geminiModel:'gemini-2.5-flash', lastBackup:'', lastAuto:'', theme:'system', accent:'ink', freyaWeekday:90, freyaWeekend:150, viomWeekday:30, viomWeekend:45, studyStart:'18:00'};
 
 /* ---------- state ---------- */
 const S = {
   settings: clone(DEF_SETTINGS), skills:{}, notes:{freya:[], viom:[]},
   logs:{}, missions:{}, papers:{}, plans:{},
-  ui:{tab:'home', sure:'', pg:'freya', ppBlobs:[], sheetBlobs:[], edit:null, log:{kid:'freya', date:today(), subject:'', home:'', tuition:'', und:''}, pp:{kid:'freya', subject:'Hindi', kind:'ai', marks:25, extra:'', sel:{}, ws:'mixed', hw:'', req:'', own:'', title:''}, wk:0, paperId:null, showKey:false, blobs:[], busy:'', ai:{}, noteText:{freya:'', viom:''}},
+  ui:{tab:'home', sure:'', pg:'freya', su:1, busyMsg:'', ck:{kid:'freya', paper:'', subject:'', qBlobs:[], aBlobs:[]}, ppBlobs:[], sheetBlobs:[], edit:null, log:{kid:'freya', date:today(), subject:'', home:'', tuition:'', und:''}, pp:{kid:'freya', subject:'Hindi', kind:'ai', marks:25, extra:'', sel:{}, ws:'mixed', hw:'', req:'', own:'', title:''}, wk:0, paperId:null, showKey:false, blobs:[], busy:'', ai:{}, noteText:{freya:'', viom:''}},
   restoreArmed:false
 };
 const NATIVE = (typeof window.Android === 'object' && window.Android) ? window.Android : null;
@@ -377,7 +387,7 @@ function vToday() {
     return `<div class="card"><div class="b" style="color:${k.color}">${k.name}</div>${p.focus ? `<div class="small muted" style="margin:2px 0 4px">${esc(p.focus)}</div>` : ''}
       ${p.blocks.map((b, i) => { const id = kid[0] + i, done = !!(plan.done && plan.done[id]); return `<div class="blk"><div><div class="tm">${esc(b.time)}</div><div class="tiny muted">${b.mins} min</div></div><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-act="plancheck" data-id="${id}" ${done ? 'checked' : ''} style="width:20px;height:20px;margin-top:2px;accent-color:var(--ac)"><span><span class="small b" style="${done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(b.subject ? b.subject + ': ' : '')}${esc(b.task)}</span>${b.check ? `<div class="why" style="font-size:11px;color:var(--mut);margin-top:2px">Check: ${esc(b.check)}</div>` : ''}${b.why ? `<div class="why" style="font-size:11px;color:var(--mut)">Why: ${esc(b.why)}</div>` : ''}</span></label></div>`; }).join('')}</div>`;
   };
-  return `${topBar('Today', fmtLong(t))}
+  return `${topBar("Tonight's plan", fmtLong(t))}
   <main>
     <div class="card" style="background:var(--abg);border:0"><div class="lbl" style="color:var(--am)">${esc(P.name)}</div><div class="small" style="margin-top:4px">${esc(P.advice)}</div></div>
     <div class="lbl">What needs doing, and why</div>
@@ -632,8 +642,8 @@ function topBar(title, sub, gear = true) {
   return `<header class="top"><div><div class="sub">${esc(sub)}</div><h1>${esc(title)}</h1></div>${gear ? `<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button>` : ''}</header>`;
 }
 function navBar() {
-  const t = S.ui.tab; const on = k => (t === k || (k === 'home' && ['viom','freya','settings'].includes(t)) || (k === 'papers' && t === 'paper') || (k === 'progress' && t === 'review')) ? 'on' : '';
-  return `<nav class="tabs" aria-label="Main"><button class="${on('home')}" data-act="go" data-v="home">${svg('home')}Home</button><button class="${on('today')}" data-act="go" data-v="today">${svg('star')}Today</button><button class="${on('log')}" data-act="go" data-v="log">${svg('log')}Log</button><button class="${on('papers')}" data-act="go" data-v="papers">${svg('paper')}Papers</button><button class="${on('progress')}" data-act="go" data-v="progress">${svg('review')}Progress</button></nav>`;
+  const t = S.ui.tab; const on = k => (t === k || (k === 'home' && ['viom','freya','settings','check','setup','help'].includes(t)) || (k === 'papers' && t === 'paper') || (k === 'progress' && t === 'review')) ? 'on' : '';
+  return `<nav class="tabs" aria-label="Main"><button class="${on('home')}" data-act="go" data-v="home">${svg('home')}Home</button><button class="${on('today')}" data-act="go" data-v="today">${svg('star')}Plan</button><button class="${on('log')}" data-act="go" data-v="log">${svg('log')}Log</button><button class="${on('papers')}" data-act="go" data-v="papers">${svg('paper')}Papers</button><button class="${on('progress')}" data-act="go" data-v="progress">${svg('review')}Progress</button></nav>`;
 }
 function cloudLine() {
   const lb = S.settings.lastBackup;
@@ -643,50 +653,111 @@ function cloudLine() {
 }
 function aiReady() { return !!String(S.settings.geminiKey || '').trim(); }
 
-function homeFocus() {
-  const pf = priorities('freya').items.filter(x => x.tag !== 'Habit').slice(0, 2), pv = priorities('viom').items.filter(x => ['Homework','Stuck','Re-check','Balance'].includes(x.tag)).slice(0, 1);
-  const items = [...pf.map(x => ({...x, kid:'freya'})), ...pv.map(x => ({...x, kid:'viom'}))];
-  if (!items.length) return '';
-  return `<div class="card tap" data-act="go" data-v="today" role="button" tabindex="0"><div class="between"><div class="lbl">Today's focus</div><span class="tiny b" style="color:var(--fb)">Full plan →</span></div>
-    ${items.map(x => `<div class="pri"><span class="tag" style="color:${KIDS[x.kid].color}">${KIDS[x.kid].name}</span><div><div class="small b">${esc(x.text)}</div><div class="why">${esc(x.why)}</div></div></div>`).join('')}</div>`;
+function stepRow(n, done, title, sub, actions) {
+  return `<div class="step ${done ? 'done' : ''}"><div class="num">${done ? '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12l5 5L19 7"/></svg>' : n}</div><div style="flex:1;min-width:0"><div class="b" style="font-size:14px">${title}</div><div class="tiny muted" style="margin-top:2px;line-height:1.4">${sub}</div>${actions ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${actions}</div>` : ''}</div></div>`;
 }
 function vHome() {
-  const t = today(), m = mis(t), days = examDays();
-  const vm = viomMissions();
+  const t = today(), m = mis(t), days = examDays(), vm = viomMissions();
+  const fl = S.logs[logId(t, 'freya')], vl = S.logs[logId(t, 'viom')];
+  const fLog = !!(fl && Object.keys(fl.entries || {}).length), vLog = !!(vl && Object.keys(vl.entries || {}).length);
   const vDone = vm.filter(s => m.viom.done[s.id]).length;
-  const freyaLogged = !!S.logs[logId(t, 'freya')], viomLogged = !!S.logs[logId(t, 'viom')];
-  const cnt = area => { const list = SKILLS.filter(s => s.area === area); return list.filter(s => skillState(s.id).status === 'got').length + '/' + list.length; };
+  const hwDone = !!(fl && fl.homework) && !!(vl && vl.homework);
+  const checkedToday = Object.values(S.papers).some(p => p.result && p.result.at === t);
+  const steps = [fLog && vLog, vm.length ? vDone >= vm.length : true, m.freya.blocks >= 2, !!m.freya.done.read, hwDone];
+  const doneN = steps.filter(Boolean).length;
+  const kb = (kid, ok, label) => `<button class="btn sm ${ok ? '' : 'dark'}" data-act="logkid" data-kid="${kid}">${ok ? '✓ ' : ''}${label}</button>`;
+  const countdown = days == null ? '' : `<div style="background:var(--ac);color:var(--acInk);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:20px;font-weight:800;line-height:1">${days >= 0 ? days : 0}</div><div style="font-size:10px;font-weight:600">days to finals</div></div>`;
   const latest = FREYA_GRADES.rows.map(r => [r[0], r[1][3]]);
-  const countdown = days == null ? `<button class="btn sm" data-act="go" data-v="settings">Set finals date</button>` : `<div style="background:var(--ac);color:var(--acInk);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:20px;font-weight:800;line-height:1">${days >= 0 ? days : 0}</div><div style="font-size:10px;font-weight:600">days to finals</div></div>`;
+  const cnt = area => { const list = SKILLS.filter(s => s.area === area); return list.filter(s => skillState(s.id).status === 'got').length + '/' + list.length; };
   return `<header class="top"><div><div class="sub">${esc(fmtLong(t))}</div><div class="row" style="gap:10px;margin-top:4px">${LOGO}<div><h1 style="line-height:1">StudyNest</h1><div class="tiny muted" style="margin-top:3px">Home learning · Freya &amp; Viom</div></div></div></div><div class="row">${countdown}<button class="btn sm" data-act="go" data-v="settings" aria-label="Settings">${svg('gear', 18)}</button></div></header>
   <main>
+    ${!S.settings.setupDone ? `<div class="card tap" data-act="go" data-v="setup" role="button" tabindex="0" style="background:var(--fbg);border:0"><div class="b" style="color:var(--fb)">Finish setting up (2 minutes)</div><div class="small" style="margin-top:2px">Exam date, study time and free AI. Tap to start.</div></div>` : ''}
+        <div class="qa">
+      <button class="qtile" data-act="go" data-v="check">${svg('cam', 26)}<b>Check an answer sheet</b><span>Photo of the answers, AI gives marks</span></button>
+      <button class="qtile" data-act="go" data-v="papers">${svg('paper', 26)}<b>Make a question paper</b><span>AI, your own, or from a photo</span></button>
+    </div>
+    <div class="card">
+      <div class="between"><div class="lbl">Tonight, step by step</div><span class="pill ${doneN === 5 ? 'p-ok' : 'p-n'}">${doneN} of 5 done</span></div>
+      ${stepRow(1, steps[0], 'Log what was taught today', 'Snap a worksheet or type the topic: your lesson and tuition. Takes 1 minute each.', kb('freya', fLog, 'Freya') + kb('viom', vLog, 'Viom'))}
+      ${stepRow(2, steps[1], "Viom's missions (" + vDone + '/' + vm.length + ')', 'Three 10-minute hands-on games. Each one earns him ' + (Number(S.settings.viomMins) || 10) + ' min of screen time.', `<button class="btn sm or" data-act="go" data-v="kid">Open kid mode</button><button class="btn sm" data-act="go" data-v="viom">Rate his practice</button>`)}
+      ${stepRow(3, steps[2], "Freya's focus blocks (" + m.freya.blocks + '/2)', '25 minutes on one subject, phone away. Use the plan to pick the subject.', `<button class="btn sm blue" data-act="focus">Start 25 min</button><button class="btn sm" data-act="go" data-v="today">What to study</button>`)}
+      ${stepRow(4, steps[3], 'Freya reads 15 minutes', 'Note 5 new words in English or Hindi.', `<label class="btn sm" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-act="fdone" data-id="read" ${m.freya.done.read ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--ac)"> Done</label>`)}
+      ${stepRow(5, steps[4], 'Homework checked', 'Mark Done, Partial or Not done for each child.', kb('freya', !!(fl && fl.homework), 'Freya') + kb('viom', !!(vl && vl.homework), 'Viom'))}
+    </div>
+    ${checkedToday ? '<div class="tiny muted" style="text-align:center">A paper was checked today. See it under Progress.</div>' : ''}
     <div class="card tap" data-act="go" data-v="freya" role="button" tabindex="0">
-      <div class="between"><div class="row"><div class="av" style="background:var(--fbg);color:var(--fb)">F</div><div><div class="b">Freya</div><div class="small muted">Std 5 · goal: back to A1</div></div></div>
-      <span class="pill ${freyaLogged ? 'p-ok' : 'p-o'}">${freyaLogged ? 'Logged today' : 'Not logged today'}</span></div>
+      <div class="between"><div class="row"><div class="av" style="background:var(--fbg);color:var(--fb)">F</div><div><div class="b">Freya</div><div class="small muted">Std 5 · goal: back to A1</div></div></div><span class="tiny b" style="color:var(--fb)">Details →</span></div>
       <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px">${latest.map(([n, g]) => `<div class="stat" style="padding:5px 2px;${g === 'B1' ? 'background:var(--vbg)' : ''}"><div class="k" style="font-size:9px">${esc(n)}</div><div class="b" style="font-size:13px;${g === 'B1' ? 'color:var(--vo)' : ''}">${g}</div></div>`).join('')}</div>
-      <div class="small muted" style="margin-top:8px">Focus blocks today: <b style="color:var(--ink)">${m.freya.blocks}/2</b> · Screen time earned: <b style="color:var(--ink)">${freyaMinutes(m)} min</b></div>
     </div>
     <div class="card tap" data-act="go" data-v="viom" role="button" tabindex="0">
-      <div class="between"><div class="row"><div class="av" style="background:var(--vbg);color:var(--vo)">V</div><div><div class="b">Viom</div><div class="small muted">Std 1 · rebuilding the basics</div></div></div>
-      <span class="pill ${viomLogged ? 'p-ok' : 'p-o'}">${viomLogged ? 'Logged today' : 'Not logged today'}</span></div>
+      <div class="between"><div class="row"><div class="av" style="background:var(--vbg);color:var(--vo)">V</div><div><div class="b">Viom</div><div class="small muted">Std 1 · rebuilding the basics</div></div></div><span class="tiny b" style="color:var(--vo)">Details →</span></div>
       <div class="grid3" style="margin-top:12px">${['Reading','Numbers','Writing'].map(a => `<div class="stat"><div class="k">${a}</div><div class="b" style="font-size:14px">${cnt(a)}</div></div>`).join('')}</div>
-      <div class="small muted" style="margin-top:8px">Skills secured · Missions today: <b style="color:var(--ink)">${vDone}/${vm.length}</b> · Screen time: <b style="color:var(--ink)">${viomMinutes(m)} min</b></div>
     </div>
-    ${homeFocus()}
-    <div>
-      <div class="between" style="margin-bottom:8px"><h2 style="margin:0;font-size:15px;font-weight:800">Daily habits</h2><button class="btn sm or" data-act="go" data-v="kid">Viom's kid mode</button></div>
-      <div class="card" style="padding:4px 14px">
-        ${vm.map(s => `<label class="check"><input type="checkbox" data-act="vmission" data-id="${s.id}" ${m.viom.done[s.id] ? 'checked' : ''}><span><b style="color:var(--vo)">Viom</b> · ${esc(s.how)} <span class="muted">(10 min)</span></span></label>`).join('') || '<div class="empty">All basic skills secured. Add new goals with his teacher.</div>'}
-        <div class="check"><span style="width:20px"></span><span class="small"><b style="color:var(--fb)">Freya</b> · Focus blocks (25 min, phone away): <b>${m.freya.blocks}/2</b></span><button class="btn sm blue" style="margin-left:auto" data-act="focus">Start</button></div>
-        <label class="check"><input type="checkbox" data-act="fdone" data-id="read" ${m.freya.done.read ? 'checked' : ''}><span><b style="color:var(--fb)">Freya</b> · Read 15 min, note 5 new words (English or Hindi)</span></label>
-        <label class="check"><input type="checkbox" data-act="fdone" data-id="recheck" ${m.freya.done.recheck ? 'checked' : ''}><span><b style="color:var(--fb)">Freya</b> · Rechecked her homework herself before showing you</span></label>
-      </div>
-    </div>
-    <div class="grid3" style="grid-template-columns:1fr 1fr">
-      <button class="btn" data-act="logkid" data-kid="freya">Log Freya's day</button>
-      <button class="btn" data-act="logkid" data-kid="viom">Log Viom's day</button>
-    </div>
+    <button class="btn full" data-act="go" data-v="help">How to use StudyNest</button>
     ${cloudLine()}
+  </main>`;
+}
+
+/* ---------- check an answer sheet (one flow) ---------- */
+function vCheck() {
+  const C = S.ui.ck, kid = KIDS[C.kid];
+  const list = Object.values(S.papers).filter(p => p.kid === C.kid && p.kind !== 'hand').sort((a, b) => (a.result ? 1 : 0) - (b.result ? 1 : 0) || (a.created < b.created ? 1 : -1)).slice(0, 8);
+  if (!C.paper) C.paper = list.length && !list[0].result ? list[0].id : 'school';
+  const school = C.paper === 'school';
+  if (!kid.subjects.includes(C.subject)) C.subject = kid.subjects[0];
+  const ready = C.aBlobs.length > 0 && (!school || C.qBlobs.length > 0);
+  const photoBtn = (act, n, label) => `<label class="btn" style="display:flex;align-items:center;gap:8px;justify-content:center;${n ? 'border-color:var(--gr);color:var(--gr)' : ''}">${svg('cam', 20)} ${n ? '✓ ' + n + ' page(s) · add more' : label}<input type="file" accept="image/*" multiple data-act="${act}" style="display:none"></label>`;
+  return `${topBar('Check an answer sheet', 'Photo in, marks out')}
+  <main>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lbl">1 · Whose test?</div>
+      <div class="seg">${Object.keys(KIDS).map(k => `<button class="${C.kid === k ? 'on' : ''}" data-act="ckkid" data-kid="${k}" style="${C.kid === k ? 'color:' + KIDS[k].color : ''}">${KIDS[k].name}</button>`).join('')}</div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:2px"><div class="lbl" style="margin-bottom:6px">2 · Which test?</div>
+      ${list.map(p => `<label class="check"><input type="radio" name="ckp" data-act="ckpaper" data-id="${esc(p.id)}" ${C.paper === p.id ? 'checked' : ''}><span style="flex:1"><b>${esc(p.subject)}</b> · ${esc(p.title || '')}<br><span class="tiny muted">Made in StudyNest · ${esc(fmtDay(pday(p)))}</span></span>${p.result ? `<span class="pill p-b">${esc(p.result.score)}/${paperTotal(p)}</span>` : '<span class="pill p-o">Not checked</span>'}</label>`).join('')}
+      <label class="check"><input type="radio" name="ckp" data-act="ckpaper" data-id="school" ${school ? 'checked' : ''}><span style="flex:1"><b>A school or tuition test</b><br><span class="tiny muted">Not made in the app: you will also photograph the question paper</span></span></label>
+      ${school ? `<label class="f" style="margin-top:8px">Subject<select class="t" data-act="cksub">${kid.subjects.map(s => `<option ${s === C.subject ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>` : ''}
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lbl">3 · Take photos</div>
+      ${school ? photoBtn('ckq', C.qBlobs.length, 'Photograph the question paper') : ''}
+      ${photoBtn('cka', C.aBlobs.length, 'Photograph the answer sheet')}
+      <div class="tiny muted" style="line-height:1.5">Lay each page flat in good light and fill the screen with it. Take one photo per page.</div>
+    </div>
+    ${aiReady() ? `<button class="btn dark full" style="min-height:52px;font-size:16px" data-act="ckgo" ${S.ui.busy || !ready ? 'disabled' : ''}>${S.ui.busy === 'check' ? esc(S.ui.busyMsg || 'Checking…') : '4 · Check with AI'}</button>`
+      : `<div class="card small">Checking needs the free AI key (2 minutes, once).</div><button class="btn dark full" data-act="setupai">Set up AI now</button>`}
+    <div class="tiny muted" style="text-align:center">You will see marks for every answer, careless vs didn't-know mistakes, and what to revise. Progress updates by itself.</div>
+  </main>`;
+}
+
+/* ---------- first-time setup ---------- */
+function vSetup() {
+  const st = S.settings, n = S.ui.su || 1;
+  const dots = [1, 2, 3].map(i => `<span style="width:${i === n ? 22 : 8}px;height:8px;border-radius:4px;background:${i <= n ? 'var(--ac)' : 'var(--bd)'};display:inline-block"></span>`).join('');
+  let body = '';
+  if (n === 1) body = `<h2 style="margin:0;font-size:20px">When do the annual exams start?</h2><div class="small muted">StudyNest paces revision and practice papers to this date.</div>
+    <label class="f">Exam start date<input class="t" type="date" id="su-exam" value="${esc(st.examDate)}"></label>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="sunext" data-skip="1">Not sure yet</button><button class="btn dark" data-act="sunext">Next</button></div>`;
+  if (n === 2) body = `<h2 style="margin:0;font-size:20px">When do you study at home?</h2><div class="small muted">Used to fit tonight's plan into your evening. You can change it later.</div>
+    <label class="f">Study usually starts at<input class="t" type="time" id="su-start" value="${esc(st.studyStart || '18:00')}"></label>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><label class="f">Freya, minutes on a weekday<input class="t" type="number" min="0" inputmode="numeric" id="su-f" value="${esc(st.freyaWeekday)}"></label><label class="f">Viom, minutes on a weekday<input class="t" type="number" min="0" inputmode="numeric" id="su-v" value="${esc(st.viomWeekday)}"></label></div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="suback">Back</button><button class="btn dark" data-act="sunext">Next</button></div>`;
+  if (n === 3) body = `<h2 style="margin:0;font-size:20px">Turn on the free AI</h2><div class="small muted" style="line-height:1.5">AI makes question papers, reads worksheets, checks answer sheets and plans each evening. It needs a free key from Google, once.</div>
+    <ol class="small" style="margin:0;padding-left:20px;line-height:1.7"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with your Gmail.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Come back here and paste it below.</li></ol>
+    <label class="f">Paste your key<input class="t" type="password" autocomplete="off" id="su-key" value="${esc(st.geminiKey)}" placeholder="AIza…"></label>
+    <button class="btn" data-act="sutest" ${S.ui.busy ? 'disabled' : ''}>${S.ui.busy === 'test' ? 'Checking…' : 'Test the key'}</button>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="sufinish" data-skip="1">Skip for now</button><button class="btn dark" data-act="sufinish">Finish</button></div>`;
+  return `${topBar('Set up StudyNest', 'Step ' + n + ' of 3', false)}<main><div class="row" style="gap:6px">${dots}</div><div class="card" style="display:flex;flex-direction:column;gap:12px">${body}</div></main>`;
+}
+
+/* ---------- how to use ---------- */
+function vHelp() {
+  const sec = (title, items) => `<div class="card"><div class="b" style="font-size:15px;margin-bottom:6px">${title}</div><ol class="small" style="margin:0;padding-left:20px;line-height:1.7">${items.map(i => `<li>${i}</li>`).join('')}</ol></div>`;
+  return `${topBar('How to use StudyNest', 'Everything in 2 minutes', false)}
+  <main>
+    ${sec('Every evening (Home screen)', ['Open <b>Home</b>. Follow <b>Tonight, step by step</b> from 1 to 5. Each step ticks itself when done.', '<b>Step 1, log what was taught:</b> tap the child\'s name, snap the worksheet (AI fills subject and topic) or pick the subject and type the topic, choose how well it went, tap Save.', '<b>Step 2, Viom:</b> tap <b>Open kid mode</b>. Do each 10-minute game with him and tap <b>I did it!</b>. Then tap <b>Rate his practice</b> and mark each skill Right or Struggled.', '<b>Step 3, Freya:</b> tap <b>What to study</b> to see the plan, then <b>Start 25 min</b>.', '<b>Steps 4 and 5:</b> tick reading, mark homework.'])}
+    ${sec('Checking a test', ['On Home tap <b>Check an answer sheet</b>.', 'Pick the child and the test. For a school or tuition test, pick <b>A school or tuition test</b>.', 'Photograph the answer pages (and the question paper for a school test).', 'Tap <b>Check with AI</b>. You get marks for each answer. Tap any mark to correct it.'])}
+    ${sec('Making a question paper', ['Open <b>Papers</b>.', '<b>AI paper:</b> pick the subject and topics; add your wishes in Your requirements.', '<b>Write your own:</b> type one question per line. <b>From a photo:</b> photograph any paper.', 'Tap <b>Print / save PDF</b>. After the test, check the answer sheet from the paper or from Home.'])}
+    ${sec('Seeing progress', ['Open <b>Progress</b>: one page for Freya, one for Viom, and This week.', 'Show the children their badges and streak.', 'Tap <b>Print progress card</b> for a PDF.'])}
+    ${sec('Keeping data safe', ['StudyNest saves a backup to Downloads › StudyNest every day by itself.', 'Settings › <b>Send backup to Drive / WhatsApp</b> once a week.'])}
+    <button class="btn dark" data-act="go" data-v="home">Got it</button>
   </main>`;
 }
 
@@ -694,35 +765,36 @@ function vLog() {
   const L = S.ui.log, kid = KIDS[L.kid], doc = dayLog(L.date, L.kid);
   const entries = Object.entries(doc.entries);
   const canAI = aiReady() && S.ui.blobs.length > 0;
-  return `${topBar('Daily log', fmtDay(L.date))}
+  return `${topBar('Log the day', fmtDay(L.date))}
   <main>
     <div class="seg">${Object.keys(KIDS).map(k => `<button class="${L.kid === k ? 'on' : ''}" data-act="logkid" data-kid="${k}" style="${L.kid === k ? 'color:' + KIDS[k].color : ''}">${KIDS[k].name} · ${KIDS[k].std}</button>`).join('')}</div>
-    <label class="f">Date<input class="t" type="date" value="${esc(L.date)}" max="${today()}" data-act="logdate"></label>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      <div class="lbl">What was taught</div>
+      <div class="lbl">1 · Snap today's worksheet (optional)</div>
+      <label class="btn" style="display:flex;align-items:center;gap:8px;justify-content:center">${svg('cam', 20)} ${S.ui.blobs.length ? '✓ Photo added · add another' : 'Take or pick a photo'}<input type="file" accept="image/*" multiple data-act="logphoto" style="display:none"></label>
+      ${(doc.thumbs || []).length ? `<div class="thumbs">${doc.thumbs.filter(u => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)).map(u => `<img src="${u}" alt="Worksheet photo">`).join('')}</div>` : ''}
+      ${canAI ? `<button class="btn blue" data-act="logai" ${S.ui.busy ? 'disabled' : ''}>${S.ui.busy === 'read' ? 'Reading the worksheet…' : 'Let AI fill subject and topic'}</button>` : (aiReady() ? '' : '<div class="tiny muted">With the free AI key, a photo fills in the subject and topic for you.</div>')}
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="lbl">2 · Subject and topic</div>
       <div class="chips">${kid.subjects.map(s => `<button class="chip ${L.subject === s ? 'on' : ''}" data-act="logsub" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <label class="f">At home (by you)<input class="t" data-f="log.home" value="${esc(L.home)}" placeholder="Topic, e.g. ${L.kid === 'freya' ? 'Hindi: unseen passage' : 'Counting 1–20 with blocks'}"></label>
-      <label class="f">Tuition<input class="t" data-f="log.tuition" value="${esc(L.tuition)}" placeholder="Topic the tuition teacher covered"></label>
-      <div class="lbl">How well did it land?</div>
+      <label class="f">Taught at home<input class="t" data-f="log.home" value="${esc(L.home)}" placeholder="e.g. ${L.kid === 'freya' ? 'Hindi: unseen passage' : 'Counting 1–20 with blocks'}"></label>
+      <label class="f">Taught in tuition<input class="t" data-f="log.tuition" value="${esc(L.tuition)}" placeholder="Leave empty if none"></label>
+      <div class="lbl">3 · How well did it go?</div>
       <div class="opt3">${Object.entries(UND).map(([k, v]) => `<button class="${L.und === k ? 'on' : ''}" data-act="logund" data-v="${k}">${v}</button>`).join('')}</div>
-      <button class="btn dark" data-act="logsave">${doc.entries[L.subject] ? 'Update' : 'Add'} ${esc(L.subject || 'subject')}</button>
-      <div class="tiny muted">Topics marked "Needs practice" or "Didn't get it" get more marks in the next question paper.</div>
+      <button class="btn dark" style="min-height:50px" data-act="logsave">${doc.entries[L.subject] ? 'Update' : 'Save'} ${esc(L.subject || 'subject')}</button>
+      <div class="tiny muted">Do this once per subject. "Needs practice" topics come back for revision and get more marks in the next paper.</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="lbl">4 · Homework today</div>
+      <div class="opt3">${Object.entries(HW).map(([k, v]) => `<button class="${doc.homework === k ? 'on' : ''}" data-act="loghw" data-v="${k}">${v}</button>`).join('')}</div>
     </div>
     <div class="card">
-      <div class="lbl" style="margin-bottom:6px">Logged for ${esc(fmtDay(L.date))}</div>
-      ${entries.length ? entries.map(([sub, e]) => `<div class="skill" style="border-top:1px solid var(--line2)"><div class="between"><b>${esc(sub)}</b><span class="pill ${e.und === 'got' ? 'p-ok' : e.und === 'no' ? 'p-no' : e.und ? 'p-sh' : 'p-n'}">${esc(UND[e.und] || 'Not rated')}</span></div>
+      <div class="lbl" style="margin-bottom:6px">Saved for ${esc(fmtDay(L.date))}</div>
+      ${entries.length ? entries.map(([sub, e]) => `<div class="skill"><div class="between"><b>${esc(sub)}</b><span class="pill ${e.und === 'got' ? 'p-ok' : e.und === 'no' ? 'p-no' : e.und ? 'p-sh' : 'p-n'}">${esc(UND[e.und] || 'Not rated')}</span></div>
         ${e.home ? `<div class="small">Home: ${esc(e.home)}</div>` : ''}${e.tuition ? `<div class="small">Tuition: ${esc(e.tuition)}</div>` : ''}
-        <div class="row" style="margin-top:6px"><button class="btn sm" data-act="logedit" data-v="${esc(sub)}">Edit</button><button class="btn sm" data-act="logdel" data-v="${esc(sub)}">Remove</button></div></div>`).join('') : '<div class="empty">Nothing logged yet for this day.</div>'}
+        <div class="row" style="margin-top:6px"><button class="btn sm" data-act="logedit" data-v="${esc(sub)}">Edit</button><button class="btn sm" data-act="logdel" data-v="${esc(sub)}">Remove</button></div></div>`).join('') : '<div class="empty">Nothing saved yet for this day.</div>'}
     </div>
-    <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      <div class="lbl">Homework</div>
-      <div class="opt3">${Object.entries(HW).map(([k, v]) => `<button class="${doc.homework === k ? 'on' : ''}" data-act="loghw" data-v="${k}">${v}</button>`).join('')}</div>
-      <div class="lbl">Worksheets</div>
-      <label class="btn" style="display:flex;align-items:center;gap:8px;justify-content:center">${svg('cam', 20)} Snap or pick worksheet photos<input type="file" accept="image/*" multiple data-act="logphoto" style="display:none"></label>
-      ${(doc.thumbs || []).length ? `<div class="thumbs">${doc.thumbs.filter(u => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)).map(u => `<img src="${u}" alt="Worksheet photo">`).join('')}</div>` : ''}
-      ${canAI ? `<button class="btn blue" data-act="logai" ${S.ui.busy ? 'disabled' : ''}>${S.ui.busy === 'read' ? 'Reading worksheet…' : 'Read the worksheet with AI'}</button>` : ''}
-      ${!aiReady() ? '<div class="tiny muted">Add your Gemini key in Settings and the AI will read worksheet photos for you.</div>' : ''}
-    </div>
+    <label class="f">Logging a different day?<input class="t" type="date" value="${esc(L.date)}" max="${today()}" data-act="logdate"></label>
   </main>`;
 }
 
@@ -973,6 +1045,25 @@ function resultCard(p) {
   ${list ? `<div class="card"><div class="between"><div class="lbl">Answer by answer</div><span class="tiny muted">tap a mark to change it</span></div>${list}</div>` : ''}`;
 }
 
+async function gradePaper(p, blobs) {
+  const kid = KIDS[p.kid], qs = paperQuestions(p);
+  const passages = ((p.data && p.data.sections) || []).filter(sec => sec.passage).map(sec => ({section:sec.heading, passage:sec.passage}));
+  const v = await askJSON(`You are a careful, fair school teacher checking a child's answer sheet.\nChild: ${kid.name}, ${kid.std}, Maharashtra State Board (SSC), English medium. Subject: ${p.subject}.\nQuestion paper with answer key and marks:\n${JSON.stringify(qs)}\n${passages.length ? 'Passages:\n' + JSON.stringify(passages) + '\n' : ''}\nThe photos show the child's handwritten answers, one or more pages. Match each answer to its question by the numbering the child wrote (Q1 a, 1(a), a) or by order.\nRules:\n- Give full marks for a correct answer even if worded differently or with a small spelling slip, unless the question tests spelling.\n- For questions worth more than 1 mark, give part marks for partly correct answers or working.\n- Accept correct Hindi and Marathi answers in Devanagari.\n- If an answer key entry is empty, judge the answer yourself.\n- If an answer cannot be read, set "readable": false and give 0.\n- If no answer is found for a question, mistake is "not attempted".\n- For every answer that loses marks, set mistake to "careless" when the child clearly knows the idea but slipped (copying error, calculation slip, sign or unit error, missed part of the question, spelling slip) or "concept" when the child does not know or misunderstood it.\n\nReturn JSON only:\n{"answers":[{"ref":"Q1a","given":"what the child wrote","awarded":1,"mistake":"","readable":true,"feedback":"one short line, only for answers that lost marks"}],"summary":"two sentences for the parent","strengths":["short phrase"],"focus":["topic to revise"],"childMessage":"one warm, encouraging line for the child in simple English","presentation":"one line on handwriting and neatness"}`, {images:blobs.slice(0, 8)});
+  const rows = rowsFromAI(qs, v && v.answers), t = totalsFrom(rows), np = clone(p);
+  const arr = x => (Array.isArray(x) ? x : []).map(y => String(y).slice(0, 80)).slice(0, 5);
+  np.result = {...t, at:today(), auto:true, answers:rows, summary:String((v && v.summary) || '').slice(0, 400), strengths:arr(v && v.strengths), focus:arr(v && v.focus), childMessage:String((v && v.childMessage) || '').slice(0, 160), presentation:String((v && v.presentation) || '').slice(0, 160), weakTopics:weakFrom(rows)};
+  putDoc('papers', np.id, np);
+  return np;
+}
+async function readPaperPhotos(kidKey, subject, blobs, source) {
+  const kid = KIDS[kidKey];
+  const data = cleanPaper(await askJSON(`These photos show a question paper for a ${kid.std} child at a Maharashtra State Board (SSC), English-medium school. Subject: ${subject}.\nType out every question exactly as printed, in order, keeping the section instructions and the marks shown (put a question's own marks in "m"). Put any reading passage in "passage". Work out the correct answer to every question for the answer key. Give each question a short topic. Keep Hindi and Marathi text in Devanagari.\n\nReturn JSON only:\n${PAPER_SCHEMA}`, {images:blobs.slice(0, 6)}));
+  if (!data.sections.length) throw {code:'empty'};
+  const id = newId(), total = data.sections.reduce((x, sec) => x + secMarks(sec), 0);
+  const p = {id, kid:kidKey, subject, kind:'own', source:source || 'photo', marks:total, topics:[], created:new Date().toISOString(), day:today(), title:data.title, data, result:null};
+  putDoc('papers', id, p);
+  return p;
+}
 /* ---------- review ---------- */
 function reviewBody() {
   const ws = weekStart(S.ui.wk), we = addDays(ws, 6);
@@ -1058,6 +1149,7 @@ function vSettings() {
       <button class="btn" data-act="testai" ${S.ui.busy ? 'disabled' : ''}>${S.ui.busy === 'test' ? 'Checking…' : 'Test the key'}</button>
     </div>
     <button class="btn dark" data-act="savesettings">Save settings</button>
+    <div class="grid3" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="go" data-v="help">How to use</button><button class="btn" data-act="rerunsetup">Run setup again</button></div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div class="lbl">Backup</div>
       <div class="small" style="line-height:1.5">${NATIVE && NATIVE.autoBackup ? 'Auto-backup runs once a day to Downloads › StudyNest › studynest-autobackup.json' + (st.lastAuto ? ' (last: ' + esc(fmtDay(st.lastAuto)) + ').' : '.') : 'Save a backup file every week.'} Send a copy to Google Drive or WhatsApp so it survives a lost phone.</div>
@@ -1082,7 +1174,7 @@ function vSettings() {
 function render() {
   const app = document.getElementById('app');
   const t = S.ui.tab;
-  const V = {progress:vProgress, today:vToday, home:vHome, log:vLog, viom:vViom, freya:vFreya, kid:vKid, papers:vPapers, paper:vPaper, review:vReview, settings:vSettings}[t] || vHome;
+  const V = {check:vCheck, setup:vSetup, help:vHelp, progress:vProgress, today:vToday, home:vHome, log:vLog, viom:vViom, freya:vFreya, kid:vKid, papers:vPapers, paper:vPaper, review:vReview, settings:vSettings}[t] || vHome;
   const y = window.scrollY;
   app.innerHTML = V() + (t === 'kid' ? '' : navBar());
   if (S.keepScroll) window.scrollTo(0, y); S.keepScroll = false;
@@ -1309,6 +1401,40 @@ const ACT = {
   },
   ppmaths: () => { const d = makeMaths(S.ui.pp.ws), id = newId(); putDoc('papers', id, {id, kid:'viom', subject:'Maths', kind:'maths', marks:10, topics:[S.ui.pp.ws], created:new Date().toISOString(), day:today(), title:d.title, data:d, result:null}); S.ui.paperId = id; S.ui.showKey = false; go('paper'); },
   pphand: () => { const items = S.ui.pp.hw.split(/\s+/).map(s => s.trim()).filter(Boolean).slice(0, 12); if (!items.length) { toast('Type a few letters or words'); return; } const id = newId(); putDoc('papers', id, {id, kid:'viom', subject:'Handwriting', kind:'hand', marks:0, topics:items, created:new Date().toISOString(), day:today(), title:'Handwriting practice', data:{items}, result:null}); S.ui.paperId = id; go('paper'); },
+  rerunsetup: () => { S.ui.su = 1; go('setup'); },
+  ckkid: el => { const C = S.ui.ck; C.kid = el.dataset.kid; C.paper = ''; C.qBlobs = []; C.aBlobs = []; S.keepScroll = true; render(); },
+  setupai: () => { S.ui.su = 3; S.ui.backTo = S.ui.tab; go('setup'); },
+  ckgo: async () => {
+    const C = S.ui.ck;
+    S.ui.busy = 'check'; S.ui.busyMsg = C.paper === 'school' ? 'Reading the question paper…' : 'Checking every answer… (up to a minute)'; S.keepScroll = true; render();
+    try {
+      let p = C.paper === 'school' ? await readPaperPhotos(C.kid, C.subject, C.qBlobs, 'school') : S.papers[C.paper];
+      if (!p) throw {code:'empty'};
+      if (C.paper === 'school') { S.ui.busyMsg = 'Checking every answer… (up to a minute)'; render(); }
+      const np = await gradePaper(p, C.aBlobs);
+      S.ui.ck = {kid:C.kid, paper:'', subject:C.subject, qBlobs:[], aBlobs:[]};
+      S.ui.busy = ''; S.ui.busyMsg = ''; S.ui.paperId = np.id; S.ui.showKey = false; go('paper'); toast('Checked: ' + np.result.score + '/' + paperTotal(np));
+    } catch (e) { S.ui.busy = ''; S.ui.busyMsg = ''; aiError(e); S.keepScroll = true; render(); }
+  },
+  sunext: el => {
+    const g = id => document.getElementById(id);
+    if (S.ui.su === 1 && !el.dataset.skip && g('su-exam')) S.settings.examDate = g('su-exam').value || '';
+    if (S.ui.su === 2) { S.settings.studyStart = g('su-start').value || '18:00'; S.settings.freyaWeekday = Math.max(0, Number(g('su-f').value) || 0); S.settings.viomWeekday = Math.max(0, Number(g('su-v').value) || 0); }
+    putKV('settings'); S.ui.su = Math.min(3, S.ui.su + 1); render(); window.scrollTo(0, 0);
+  },
+  suback: () => { S.ui.su = Math.max(1, S.ui.su - 1); render(); },
+  sutest: async () => {
+    const k = document.getElementById('su-key'); if (k) S.settings.geminiKey = k.value.trim(); putKV('settings');
+    S.ui.busy = 'test'; S.keepScroll = true; render();
+    try { await gemini('Reply with the single word: ready'); toast('The key works. AI is on.'); } catch (e) { aiError(e); }
+    S.ui.busy = ''; S.keepScroll = true; render();
+  },
+  sufinish: el => {
+    const k = document.getElementById('su-key'); if (k && !el.dataset.skip) S.settings.geminiKey = k.value.trim();
+    S.settings.setupDone = true; putKV('settings'); S.ui.su = 1;
+    const back = S.ui.backTo; S.ui.backTo = '';
+    go(back && back !== 'setup' ? back : 'home'); toast(aiReady() ? 'All set. Start with step 1 tonight.' : 'All set. Add the AI key any time in Settings.');
+  },
   ppown: async () => {
     const P = S.ui.pp, kid = KIDS[P.kid], txt = String(P.own || '').trim();
     if (!txt) { toast('Type your questions first'); return; }
@@ -1332,14 +1458,11 @@ const ACT = {
     S.ui.paperId = id; ACT.edit(); go('paper');
   },
   ppphotoread: async () => {
-    const P = S.ui.pp, kid = KIDS[P.kid];
+    const P = S.ui.pp;
     S.ui.busy = 'ppphoto'; S.keepScroll = true; render();
     try {
-      const data = cleanPaper(await askJSON(`These photos show a question paper for a ${kid.std} child at a Maharashtra State Board (SSC), English-medium school. Subject: ${P.subject}.\nType out every question exactly as printed, in order, keeping the section instructions and the marks shown (put a question's own marks in "m"). Put any reading passage in "passage". Work out the correct answer to every question for the answer key. Give each question a short topic. Keep Hindi and Marathi text in Devanagari.\n\nReturn JSON only:\n${PAPER_SCHEMA}`, {images:S.ui.ppBlobs.slice(0, 6)}));
-      if (!data.sections.length) throw {code:'empty'};
-      const id = newId(), total = data.sections.reduce((x, sec) => x + secMarks(sec), 0);
-      putDoc('papers', id, {id, kid:P.kid, subject:P.subject, kind:'own', source:'photo', marks:total, topics:[], created:new Date().toISOString(), day:today(), title:data.title, data, result:null});
-      S.ui.ppBlobs = []; S.ui.busy = ''; S.ui.paperId = id; S.ui.showKey = true; go('paper'); toast('Paper typed out. Check the answer key, then print it or check an answer sheet.');
+      const p = await readPaperPhotos(P.kid, P.subject, S.ui.ppBlobs, 'photo');
+      S.ui.ppBlobs = []; S.ui.busy = ''; S.ui.paperId = p.id; S.ui.showKey = true; go('paper'); toast('Paper typed out. Check the answer key, then print it or check an answer sheet.');
     } catch (e) { S.ui.busy = ''; aiError(e); S.keepScroll = true; render(); }
   },
   edit: () => {
@@ -1363,16 +1486,8 @@ const ACT = {
   },
   grade: async () => {
     const p = S.papers[S.ui.paperId]; if (!p || !S.ui.sheetBlobs.length) { toast('Photograph the answer sheet first'); return; }
-    const kid = KIDS[p.kid], qs = paperQuestions(p);
-    const passages = ((p.data && p.data.sections) || []).filter(sec => sec.passage).map(sec => ({section:sec.heading, passage:sec.passage}));
     S.ui.busy = 'grade'; S.keepScroll = true; render();
-    try {
-      const v = await askJSON(`You are a careful, fair school teacher checking a child's answer sheet.\nChild: ${kid.name}, ${kid.std}, Maharashtra State Board (SSC), English medium. Subject: ${p.subject}.\nQuestion paper with answer key and marks:\n${JSON.stringify(qs)}\n${passages.length ? 'Passages:\n' + JSON.stringify(passages) + '\n' : ''}\nThe photos show the child's handwritten answers, one or more pages. Match each answer to its question by the numbering the child wrote (Q1 a, 1(a), a) or by order.\nRules:\n- Give full marks for a correct answer even if worded differently or with a small spelling slip, unless the question tests spelling.\n- For questions worth more than 1 mark, give part marks for partly correct answers or working.\n- Accept correct Hindi and Marathi answers in Devanagari.\n- If an answer key entry is empty, judge the answer yourself.\n- If an answer cannot be read, set "readable": false and give 0.\n- If no answer is found for a question, mistake is "not attempted".\n- For every answer that loses marks, set mistake to "careless" when the child clearly knows the idea but slipped (copying error, calculation slip, sign or unit error, missed part of the question, spelling slip) or "concept" when the child does not know or misunderstood it.\n\nReturn JSON only:\n{"answers":[{"ref":"Q1a","given":"what the child wrote","awarded":1,"mistake":"","readable":true,"feedback":"one short line, only for answers that lost marks"}],"summary":"two sentences for the parent","strengths":["short phrase"],"focus":["topic to revise"],"childMessage":"one warm, encouraging line for the child in simple English","presentation":"one line on handwriting and neatness"}`, {images:S.ui.sheetBlobs.slice(0, 8)});
-      const rows = rowsFromAI(qs, v && v.answers), t = totalsFrom(rows), np = clone(p);
-      const arr = x => (Array.isArray(x) ? x : []).map(y => String(y).slice(0, 80)).slice(0, 5);
-      np.result = {...t, at:today(), auto:true, answers:rows, summary:String((v && v.summary) || '').slice(0, 400), strengths:arr(v && v.strengths), focus:arr(v && v.focus), childMessage:String((v && v.childMessage) || '').slice(0, 160), presentation:String((v && v.presentation) || '').slice(0, 160), weakTopics:weakFrom(rows)};
-      putDoc('papers', np.id, np); S.ui.sheetBlobs = []; toast('Checked: ' + t.score + '/' + paperTotal(p));
-    } catch (e) { aiError(e); }
+    try { const np = await gradePaper(p, S.ui.sheetBlobs); S.ui.sheetBlobs = []; toast('Checked: ' + np.result.score + '/' + paperTotal(np)); } catch (e) { aiError(e); }
     S.ui.busy = ''; S.keepScroll = false; render(); window.scrollTo(0, 0);
   },
   flip: el => {
@@ -1467,7 +1582,7 @@ const ACT = {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act;
-  if (['vmission','fdone','pptopic','logphoto','logdate','ppsub','restore','plancheck','ppphoto','sheetphoto'].includes(a)) return;
+  if (['vmission','fdone','pptopic','logphoto','logdate','ppsub','restore','plancheck','ppphoto','sheetphoto','ckpaper','cksub','ckq','cka'].includes(a)) return;
   if (el.tagName === 'INPUT') return;
   e.preventDefault(); if (ACT[a]) ACT[a](el, e);
 });
@@ -1489,6 +1604,16 @@ document.addEventListener('change', async e => {
       saveCache(); S.restoreArmed = false; toast('Backup restored'); go('home');
     } catch (err) { S.restoreArmed = false; toast('That file is not a StudyNest backup.'); S.keepScroll = true; render(); }
     return;
+  }
+  if (a === 'ckpaper') { S.ui.ck.paper = el.dataset.id; S.keepScroll = true; render(); return; }
+  if (a === 'cksub') { S.ui.ck.subject = el.value; return; }
+  if (a === 'ckq' || a === 'cka') {
+    const files = [...(el.files || [])].slice(0, 8); if (!files.length) return;
+    toast('Preparing photos…');
+    const list = a === 'ckq' ? S.ui.ck.qBlobs : S.ui.ck.aBlobs;
+    for (const f of files) list.push(await compress(f, 1800));
+    if (list.length > 8) list.splice(0, list.length - 8);
+    S.keepScroll = true; render(); return;
   }
   if (a === 'ppphoto' || a === 'sheetphoto') {
     const files = [...(el.files || [])].slice(0, 8); if (!files.length) return;
@@ -1529,11 +1654,13 @@ window.__back = () => {
   if (S.ui.tab === 'kid') { go('viom'); return true; }
   if (S.ui.tab === 'paper' && S.ui.edit) { S.ui.edit = null; render(); return true; }
   if (S.ui.tab === 'paper') { go('papers'); return true; }
+  if (S.ui.tab === 'setup' && S.ui.su > 1) { S.ui.su--; render(); return true; }
   if (S.ui.tab !== 'home') { go('home'); return true; }
   return false;
 };
 loadCache();
 applyTheme();
+if (!S.settings.setupDone && !hasData()) S.ui.tab = 'setup';
 render();
 setTimeout(() => autoBackup(false), 1500);
 let lastAutoMs = 0;
